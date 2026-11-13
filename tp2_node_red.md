@@ -17,3 +17,4 @@ github.com/user-attachments/assets/bc11af35-3797-4ea8-ac25-485749a95c3f" />
 b.com/user-attachments/assets/17657fa9-df10-408e-a8bd-842904324978" />
 <img width="1536" height="2048" alt="3ead8511-ec61-4202-8d65-1bd995c1e3ee" src="https://github.com/user-attachments/assets/11c11a71-e201-4583-8d36-c36c866c9161" />
 
+<img width="1846" height="511" alt="Capture d&#39;écran 2026-11-13 121025 (1)" src="https://github.com/user-attachments/assets/62480861-e4c3-4c1f-855a-8032441e4565" />
