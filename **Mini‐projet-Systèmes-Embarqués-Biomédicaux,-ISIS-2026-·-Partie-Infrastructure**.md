@@ -124,6 +124,10 @@ Avant de reproduire ce projet, il faut avoir installé :
 - Toutes les **4 secondes**, il lit BPM, SpO2 et la température de la carte, calcule le code d'erreur et publie un JSON sur MQTT.
 - Le WiFi et le MQTT sont gérés **sans bloquer le programme** : si le WiFi tombe, l'ESP32 continue de lire le capteur et de répondre au diagnostic, et envoie le code **1** (Perte du Wifi).
 - Il s'annonce `online` au broker et laisse un **Last Will** `offline` : si l'ESP32 disparaît, le broker prévient Node-RED automatiquement.
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/5cb2412a-8d9e-40de-b731-d5e0644ee694" alt="Capture d'écran" width="600">
+</p>
 ### 5.2 Nœud de diagnostic (« valise de diagnostic »)
 Toutes les 2 s, il demande **1 octet** (le code d'erreur) au nœud principal et affiche sa signification :
  
