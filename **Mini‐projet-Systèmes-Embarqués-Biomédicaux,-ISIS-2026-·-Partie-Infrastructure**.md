@@ -55,4 +55,19 @@ Le système est composé de **5 éléments** :
 **Choix d'architecture :** toute l'**intelligence** (seuil, alarme, acquittement, enregistrement) est **centralisée dans Node-RED**. Les ESP32 restent simples : l'un **mesure**, l'autre **exécute**. On peut ainsi modifier le seuil ou la logique depuis le dashboard sans reprogrammer aucune carte.
 
 
+## 2. Prérequis
 
+Avant de reproduire ce projet, il faut avoir installé :
+
+| Outil | Tutoriel |
+|---|---|
+| Carte ESP32 dans l'Arduino IDE | [Installing the ESP32 Board in Arduino IDE (Random Nerd Tutorials)](https://randomnerdtutorials.com/installing-the-esp32-board-in-arduino-ide-windows-instructions/) |
+| Broker MQTT Mosquitto sur Raspberry Pi | [Install Mosquitto Broker on Raspberry Pi (Random Nerd Tutorials)](https://randomnerdtutorials.com/how-to-install-mosquitto-broker-on-raspberry-pi/) |
+| Node-RED sur Raspberry Pi | [Running Node-RED on a Raspberry Pi (nodered.org)](https://nodered.org/docs/getting-started/raspberrypi) |
+| Dashboard Node-RED | [node-red-dashboard](https://flows.nodered.org/node/node-red-dashboard) (Menu ☰ → Gérer la palette → Installer) |
+| Exemple ESP32 + MQTT | [ESP32 MQTT Publish Subscribe (Random Nerd Tutorials)](https://randomnerdtutorials.com/esp32-mqtt-publish-subscribe-arduino-ide/) |
+| Base du TP | [AlCoISIS/TpMqttNodeRed (wiki du cours)](https://github.com/AlCoISIS/TpMqttNodeRed/wiki) |
+
+**Bibliothèques Arduino** (Croquis → Inclure une bibliothèque → Gérer les bibliothèques) :
+- **PubSubClient** (Nick O'Leary) : client MQTT
+- **DFRobot_BloodOxygen_S** (DFRobot) : capteur SEN0518
