@@ -31,7 +31,7 @@ Quand le BPM dépasse un seuil réglable, ou en cas de panne (capteur débranch�
 
 ## 1. Project overview
 
-![Architecture du système]
+Architecture du système :
 
 (architecture image)
 
