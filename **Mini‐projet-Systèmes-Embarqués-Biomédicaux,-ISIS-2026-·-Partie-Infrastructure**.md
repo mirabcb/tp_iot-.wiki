@@ -170,8 +170,8 @@ Broker : **Mosquitto** sur le Raspberry Pi, `172.18.32.39:1883`.
   <img src="https://github.com/user-attachments/assets/dff4b898-12bb-46eb-88fb-ca52fa74703d" alt="Photo du montage" width="480">
   <img src="https://github.com/user-attachments/assets/d52c05b6-4a05-4895-8a6b-ceb83080b113" alt="Photo du montage" width="360">
   <img src="https://github.com/user-attachments/assets/968c0f47-eb07-4e16-ae11-c32c40d7b398" alt="Photo du montage" width="360">
-  <img src="https://github.com/user-attachments/assets/dab13c86-276c-46a8-9829-bf6b42a8cfe5" alt="Photo du montage" width="480">
-  <img src="https://github.com/user-attachments/assets/112274f1-9771-4e6a-916c-73626f080724" alt="Photo du montage" width="480">
+  <img src="https://github.com/user-attachments/assets/dab13c86-276c-46a8-9829-bf6b42a8cfe5" alt="Photo du montage" width="360">
+  <img src="https://github.com/user-attachments/assets/112274f1-9771-4e6a-916c-73626f080724" alt="Photo du montage" width="360">
 
 
 </p>
