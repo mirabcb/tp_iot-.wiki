@@ -28,3 +28,31 @@ Quand le BPM dépasse un seuil réglable, ou en cas de panne (capteur débranch�
 12. [Code source](#12-code-source)
 13. [Références](#13-références)
 
+
+## 1. Project overview
+
+![Architecture du système]
+
+(architecture image)
+
+Le système est composé de **5 éléments** :
+
+| Élément | Rôle | Liaisons |
+|---|---|---|
+| **ESP32 n°1 : nœud principal** | Lit le capteur cardiaque, publie BPM et SpO2 en JSON, calcule un code d'erreur | I2C (capteur) · I2C (diagnostic) · WiFi/MQTT |
+| **ESP32 n°2 : nœud de diagnostic** | Interroge le nœud principal toutes les 2 s et affiche son état sur le Serial Monitor | I2C · USB vers le PC |
+| **ESP32 n°3 : nœud de pilotage** | LED commandée à distance, bouton qui envoie son état | WiFi/MQTT |
+| **Raspberry Pi 4** | Broker MQTT (Mosquitto), Node-RED et dashboard, logique d'alarme | WiFi · HTTP · SSH |
+| **PC** | Affiche le dashboard, programme les ESP32, lit le diagnostic | HTTP · SSH · USB |
+
+### Principe général
+1. Le **nœud principal** lit le capteur toutes les 4 s et publie un message JSON sur `projet/principal/data`.
+2. **Node-RED** reçoit ce message : il trace les courbes, met à jour la jauge et exécute la **logique d'alarme**.
+3. Si le BPM dépasse le seuil, Node-RED publie `on` sur `esp32/output` : la **LED du nœud de pilotage s'allume**, une popup s'affiche et une sirène sonne sur le dashboard.
+4. Un **appui court sur le bouton** du nœud de pilotage acquitte l'alarme. Un **appui long** démarre ou arrête l'enregistrement des mesures.
+5. En parallèle, le **nœud de diagnostic** lit en I2C le code d'erreur du nœud principal et l'affiche en clair : « Aucune erreur », « Perte du Wifi », « Capteur non connecte »…
+
+**Choix d'architecture :** toute l'**intelligence** (seuil, alarme, acquittement, enregistrement) est **centralisée dans Node-RED**. Les ESP32 restent simples : l'un **mesure**, l'autre **exécute**. On peut ainsi modifier le seuil ou la logique depuis le dashboard sans reprogrammer aucune carte.
+
+
+
