@@ -1,10 +1,95 @@
-# ❤️ Moniteur cardiaque connecté : ESP32, I2C, MQTT et Node-RED
+<html>
+<body>
+<!--StartFragment--><html><head></head><body><h1>❤️ Moniteur cardiaque connecté : ESP32, I2C, MQTT et Node-RED</h1>
+<p><strong>Mini-projet Systèmes Embarqués Biomédicaux, ISIS 2026 · Partie Infrastructure</strong>
+<strong>Thème choisi : douleurs thoraciques</strong></p>
+&lt;p align="center"&gt;
+  &lt;img src="https://github.com/user-attachments/assets/cffc0972-ebec-4b97-81a6-4f82387f5577" alt="Photo du prototype" width="700"&gt;
+  &lt;img src="https://github.com/user-attachments/assets/5551911e-593f-4e2d-9853-9d13a2674227" alt="Photo du montage" width="360"&gt;
+&lt;/p&gt;
+<p>Ce prototype mesure en continu la <strong>fréquence cardiaque (BPM)</strong> et la <strong>saturation en oxygène (SpO2)</strong> d'un patient avec un capteur optique posé sur le doigt. Les mesures sont envoyées sans fil, par <strong>MQTT</strong>, à un <strong>Raspberry Pi</strong> qui les affiche en temps réel sur un <strong>dashboard Node-RED</strong>.</p>
+<p>Quand le BPM dépasse un seuil réglable, ou en cas de panne (capteur débranché, nœud hors ligne), <strong>une alarme se déclenche</strong>. Elle se manifeste de trois façons : une LED s'allume sur un second ESP32, une popup apparaît et une sirène sonne sur le dashboard. Un <strong>bouton physique</strong> permet d'acquitter l'alarme. Un troisième ESP32, relié en <strong>I2C</strong>, joue le rôle de <strong>valise de diagnostic</strong>.</p>
+<hr>
+<h2>Sommaire</h2>
+<ol>
+<li><a href="https://claude.ai/chat/24c13bd3-eace-4517-8a83-bd0018370c22?artifact=88952ff9-d5c7-4252-8174-e2257abb69d2#1-project-overview">Project overview</a></li>
+<li><a href="https://claude.ai/chat/24c13bd3-eace-4517-8a83-bd0018370c22?artifact=88952ff9-d5c7-4252-8174-e2257abb69d2#2-pr%C3%A9requis">Prérequis</a></li>
+<li><a href="https://claude.ai/chat/24c13bd3-eace-4517-8a83-bd0018370c22?artifact=88952ff9-d5c7-4252-8174-e2257abb69d2#3-composants-n%C3%A9cessaires-parts-required">Composants nécessaires (parts required)</a></li>
+<li><a href="https://claude.ai/chat/24c13bd3-eace-4517-8a83-bd0018370c22?artifact=88952ff9-d5c7-4252-8174-e2257abb69d2#4-sch%C3%A9mas-%C3%A9lectriques">Schémas électriques</a></li>
+<li><a href="https://claude.ai/chat/24c13bd3-eace-4517-8a83-bd0018370c22?artifact=88952ff9-d5c7-4252-8174-e2257abb69d2#5-fonctionnement-de-chaque-n%C5%93ud">Fonctionnement de chaque nœud</a></li>
+<li><a href="https://claude.ai/chat/24c13bd3-eace-4517-8a83-bd0018370c22?artifact=88952ff9-d5c7-4252-8174-e2257abb69d2#6-communication-mqtt">Communication MQTT</a></li>
+<li><a href="https://claude.ai/chat/24c13bd3-eace-4517-8a83-bd0018370c22?artifact=88952ff9-d5c7-4252-8174-e2257abb69d2#7-flow-node-red-et-dashboard">Flow Node-RED et dashboard</a></li>
+<li><a href="https://claude.ai/chat/24c13bd3-eace-4517-8a83-bd0018370c22?artifact=88952ff9-d5c7-4252-8174-e2257abb69d2#8-le-code">Le code</a></li>
+<li><a href="https://claude.ai/chat/24c13bd3-eace-4517-8a83-bd0018370c22?artifact=88952ff9-d5c7-4252-8174-e2257abb69d2#9-d%C3%A9monstration-et-tests">Démonstration et tests</a></li>
+<li><a href="https://claude.ai/chat/24c13bd3-eace-4517-8a83-bd0018370c22?artifact=88952ff9-d5c7-4252-8174-e2257abb69d2#10-difficult%C3%A9s-rencontr%C3%A9es-et-solutions">Difficultés rencontrées et solutions</a></li>
+<li><a href="https://claude.ai/chat/24c13bd3-eace-4517-8a83-bd0018370c22?artifact=88952ff9-d5c7-4252-8174-e2257abb69d2#11-am%C3%A9liorations-et-perspectives">Améliorations et perspectives</a></li>
+<li><a href="https://claude.ai/chat/24c13bd3-eace-4517-8a83-bd0018370c22?artifact=88952ff9-d5c7-4252-8174-e2257abb69d2#12-r%C3%A9f%C3%A9rences">Références</a></li>
+</ol>
+<h2>1. Project overview</h2>
+<p>Architecture du système :</p>
+&lt;p align="center"&gt;
+  &lt;img src="https://github.com/user-attachments/assets/480ea251-d577-46e8-8fd0-f87dfb970a3c" alt="Schéma d'architecture du système" width="850"&gt;
+&lt;/p&gt;
+<p>Le système est composé de <strong>5 éléments</strong> :</p>
+
+Élément | Rôle | Liaisons
+-- | -- | --
+ESP32 n°1 : nœud principal | Lit le capteur cardiaque, publie BPM et SpO2 en JSON, calcule un code d'erreur | I2C (capteur) · I2C (diagnostic) · WiFi/MQTT
+ESP32 n°2 : nœud de diagnostic | Interroge le nœud principal toutes les 2 s et affiche son état sur le Serial Monitor | I2C · USB vers le PC
+ESP32 n°3 : nœud de pilotage | LED commandée à distance, bouton qui envoie son état | WiFi/MQTT
+Raspberry Pi 4 | Broker MQTT (Mosquitto), Node-RED et dashboard, logique d'alarme | WiFi · HTTP · SSH
+PC | Affiche le dashboard, programme les ESP32, lit le diagnostic | HTTP · SSH · USB
+
+
+<hr>
+<h2>11. Améliorations et perspectives</h2>
+<p><strong>Améliorations réalisées (au-delà du minimum) :</strong></p>
+<ul>
+<li>✅ Transfert des données au <strong>format JSON</strong> via MQTT</li>
+<li>✅ Mesure de la <strong>SpO2</strong> en plus du BPM</li>
+<li>✅ <strong>Seuil réglable</strong> depuis le dashboard et renvoyé à l'ESP32</li>
+<li>✅ <strong>Last Will MQTT</strong> : détection automatique d'un nœud hors ligne</li>
+<li>✅ Alarme multi-causes (BPM, capteur débranché, nœud hors ligne) avec <strong>acquittement</strong> et réarmement automatique</li>
+<li>✅ <strong>Sirène et voix</strong> sur le dashboard</li>
+<li>✅ <strong>Enregistrement des mesures</strong> par appui long et <strong>export CSV</strong></li>
+<li>✅ Détection et <strong>reconnexion à chaud</strong> du capteur</li>
+</ul>
+<p><strong>Pistes :</strong></p>
+<ul>
+<li>Alarme locale (buzzer) sur le nœud principal, qui fonctionne même sans réseau</li>
+<li>Historisation dans <strong>InfluxDB + Grafana</strong></li>
+<li>Notification par e-mail ou Telegram en cas d'alarme</li>
+</ul>
+<hr>
+<h2>12. Références</h2>
+<ul>
+<li>DFRobot, <em>Gravity: MAX30102 PPG Heart Rate and Oximeter Sensor (SEN0518)</em>, <a href="https://wiki.dfrobot.com/SKU_SEN0518_Gravity_MAX30102_Heart_Rate_and_Oximeter_Sensor">wiki DFRobot</a></li>
+<li>DFRobot, bibliothèque <a href="https://github.com/DFRobot/DFRobot_BloodOxygen_S">DFRobot_BloodOxygen_S</a></li>
+<li>A. Combes, <a href="https://github.com/AlCoISIS/TpMqttNodeRed/wiki">TpMqttNodeRed : wiki du cours</a> (I2C maître/esclave, capteur cardiaque)</li>
+<li>Random Nerd Tutorials, <a href="https://randomnerdtutorials.com/esp32-mqtt-publish-subscribe-arduino-ide/">ESP32 MQTT Publish Subscribe</a></li>
+<li>N. O'Leary, <a href="https://github.com/knolleary/pubsubclient">PubSubClient</a></li>
+<li><a href="https://nodered.org/docs/">Node-RED documentation</a> · <a href="https://flows.nodered.org/node/node-red-dashboard">node-red-dashboard</a></li>
+<li><a href="https://mosquitto.org/">Eclipse Mosquitto</a></li>
+<li>Espressif, <a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/api/i2c.html">ESP32 Arduino Core : I2C</a></li>
+</ul>
+<hr>
+<h2>Équipe</h2>
+<ul>
+<li>Oumayma Mhiri</li>
+<li>Amira Ben Cheikh Belgacem</li>
+<li>Nour Hammadi</li>
+</ul>
+<p>Encadrants : A. Combes</p></body></html><!--EndFragment-->
+</body>
+</html># ❤️ Moniteur cardiaque connecté : ESP32, I2C, MQTT et Node-RED
 
 **Mini-projet Systèmes Embarqués Biomédicaux, ISIS 2026 · Partie Infrastructure**
 **Thème choisi : douleurs thoraciques**
-<img width="2048" height="1181" alt="d59b3a7c-1e52-489d-b587-3232299f3441" src="https://github.com/user-attachments/assets/cffc0972-ebec-4b97-81a6-4f82387f5577" />
 
-<img width="1200" height="1600" alt="WhatsApp Image 2026-11-25 at 14 13 09" src="https://github.com/user-attachments/assets/5551911e-593f-4e2d-9853-9d13a2674227" />
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/cffc0972-ebec-4b97-81a6-4f82387f5577" alt="Photo du prototype" width="700">
+  <img src="https://github.com/user-attachments/assets/5551911e-593f-4e2d-9853-9d13a2674227" alt="Photo du montage" width="360">
+</p>
 
 Ce prototype mesure en continu la **fréquence cardiaque (BPM)** et la **saturation en oxygène (SpO2)** d'un patient avec un capteur optique posé sur le doigt. Les mesures sont envoyées sans fil, par **MQTT**, à un **Raspberry Pi** qui les affiche en temps réel sur un **dashboard Node-RED**.
 
@@ -13,18 +98,18 @@ Quand le BPM dépasse un seuil réglable, ou en cas de panne (capteur débranch�
 ---
 
 ## Sommaire
-1. [Project overview](#1-project-overview)
-2. [Prérequis](#2-prérequis)
-3. [Composants nécessaires (parts required)](#3-composants-nécessaires-parts-required)
-4. [Schémas électriques](#4-schémas-électriques)
-5. [Fonctionnement de chaque nœud](#5-fonctionnement-de-chaque-nœud)
-6. [Communication MQTT](#6-communication-mqtt)
-7. [Flow Node-RED et dashboard](#7-flow-node-red-et-dashboard)
-8. [Explications sur le code](#8-explications-sur-le-code)
-9. [Démonstration et tests](#9-démonstration-et-tests)
-10. [Difficultés rencontrées et solutions](#10-difficultés-rencontrées-et-solutions)
-11. [Améliorations et perspectives](#11-améliorations-et-perspectives)
-12. [Références](#12-références)
+1. [[Project overview](https://claude.ai/chat/24c13bd3-eace-4517-8a83-bd0018370c22?artifact=88952ff9-d5c7-4252-8174-e2257abb69d2#1-project-overview)](#1-project-overview)
+2. [[Prérequis](https://claude.ai/chat/24c13bd3-eace-4517-8a83-bd0018370c22?artifact=88952ff9-d5c7-4252-8174-e2257abb69d2#2-pr%C3%A9requis)](#2-prérequis)
+3. [[Composants nécessaires (parts required)](https://claude.ai/chat/24c13bd3-eace-4517-8a83-bd0018370c22?artifact=88952ff9-d5c7-4252-8174-e2257abb69d2#3-composants-n%C3%A9cessaires-parts-required)](#3-composants-nécessaires-parts-required)
+4. [[Schémas électriques](https://claude.ai/chat/24c13bd3-eace-4517-8a83-bd0018370c22?artifact=88952ff9-d5c7-4252-8174-e2257abb69d2#4-sch%C3%A9mas-%C3%A9lectriques)](#4-schémas-électriques)
+5. [[Fonctionnement de chaque nœud](https://claude.ai/chat/24c13bd3-eace-4517-8a83-bd0018370c22?artifact=88952ff9-d5c7-4252-8174-e2257abb69d2#5-fonctionnement-de-chaque-n%C5%93ud)](#5-fonctionnement-de-chaque-nœud)
+6. [[Communication MQTT](https://claude.ai/chat/24c13bd3-eace-4517-8a83-bd0018370c22?artifact=88952ff9-d5c7-4252-8174-e2257abb69d2#6-communication-mqtt)](#6-communication-mqtt)
+7. [[Flow Node-RED et dashboard](https://claude.ai/chat/24c13bd3-eace-4517-8a83-bd0018370c22?artifact=88952ff9-d5c7-4252-8174-e2257abb69d2#7-flow-node-red-et-dashboard)](#7-flow-node-red-et-dashboard)
+8. [[Le code](https://claude.ai/chat/24c13bd3-eace-4517-8a83-bd0018370c22?artifact=88952ff9-d5c7-4252-8174-e2257abb69d2#8-le-code)](#8-le-code)
+9. [[Démonstration et tests](https://claude.ai/chat/24c13bd3-eace-4517-8a83-bd0018370c22?artifact=88952ff9-d5c7-4252-8174-e2257abb69d2#9-d%C3%A9monstration-et-tests)](#9-démonstration-et-tests)
+10. [[Difficultés rencontrées et solutions](https://claude.ai/chat/24c13bd3-eace-4517-8a83-bd0018370c22?artifact=88952ff9-d5c7-4252-8174-e2257abb69d2#10-difficult%C3%A9s-rencontr%C3%A9es-et-solutions)](#10-difficultés-rencontrées-et-solutions)
+11. [[Améliorations et perspectives](https://claude.ai/chat/24c13bd3-eace-4517-8a83-bd0018370c22?artifact=88952ff9-d5c7-4252-8174-e2257abb69d2#11-am%C3%A9liorations-et-perspectives)](#11-améliorations-et-perspectives)
+12. [[Références](https://claude.ai/chat/24c13bd3-eace-4517-8a83-bd0018370c22?artifact=88952ff9-d5c7-4252-8174-e2257abb69d2#12-r%C3%A9f%C3%A9rences)](#12-références)
 
 
 ## 1. Project overview
@@ -33,7 +118,9 @@ Architecture du système :
 
 
 
-<img width="1655" height="1072" alt="shem drawio" src="https://github.com/user-attachments/assets/480ea251-d577-46e8-8fd0-f87dfb970a3c" />
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/480ea251-d577-46e8-8fd0-f87dfb970a3c" alt="Schéma d'architecture du système" width="850">
+</p>
 
 Le système est composé de **5 éléments** :
 
@@ -61,18 +148,18 @@ Avant de reproduire ce projet, il faut avoir installé :
 
 | Outil | Tutoriel |
 |---|---|
-| Carte ESP32 dans l'Arduino IDE | [Installing the ESP32 Board in Arduino IDE (Random Nerd Tutorials)](https://randomnerdtutorials.com/installing-the-esp32-board-in-arduino-ide-windows-instructions/) |
-| Broker MQTT Mosquitto sur Raspberry Pi | [Install Mosquitto Broker on Raspberry Pi (Random Nerd Tutorials)](https://randomnerdtutorials.com/how-to-install-mosquitto-broker-on-raspberry-pi/) |
-| Node-RED sur Raspberry Pi | [Running Node-RED on a Raspberry Pi (nodered.org)](https://nodered.org/docs/getting-started/raspberrypi) |
-| Dashboard Node-RED | [node-red-dashboard](https://flows.nodered.org/node/node-red-dashboard) (Menu ☰ → Gérer la palette → Installer) |
-| Exemple ESP32 + MQTT | [ESP32 MQTT Publish Subscribe (Random Nerd Tutorials)](https://randomnerdtutorials.com/esp32-mqtt-publish-subscribe-arduino-ide/) |
-| Base du TP | [AlCoISIS/TpMqttNodeRed (wiki du cours)](https://github.com/AlCoISIS/TpMqttNodeRed/wiki) |
+| Carte ESP32 dans l'Arduino IDE | [[Installing the ESP32 Board in Arduino IDE (Random Nerd Tutorials)](https://randomnerdtutorials.com/installing-the-esp32-board-in-arduino-ide-windows-instructions/)](https://randomnerdtutorials.com/installing-the-esp32-board-in-arduino-ide-windows-instructions/) |
+| Broker MQTT Mosquitto sur Raspberry Pi | [[Install Mosquitto Broker on Raspberry Pi (Random Nerd Tutorials)](https://randomnerdtutorials.com/how-to-install-mosquitto-broker-on-raspberry-pi/)](https://randomnerdtutorials.com/how-to-install-mosquitto-broker-on-raspberry-pi/) |
+| Node-RED sur Raspberry Pi | [[Running Node-RED on a Raspberry Pi (nodered.org)](https://nodered.org/docs/getting-started/raspberrypi)](https://nodered.org/docs/getting-started/raspberrypi) |
+| Dashboard Node-RED | [[node-red-dashboard](https://flows.nodered.org/node/node-red-dashboard)](https://flows.nodered.org/node/node-red-dashboard) (Menu ☰ → Gérer la palette → Installer) |
+| Exemple ESP32 + MQTT | [[ESP32 MQTT Publish Subscribe (Random Nerd Tutorials)](https://randomnerdtutorials.com/esp32-mqtt-publish-subscribe-arduino-ide/)](https://randomnerdtutorials.com/esp32-mqtt-publish-subscribe-arduino-ide/) |
+| Base du TP | [[AlCoISIS/TpMqttNodeRed (wiki du cours)](https://github.com/AlCoISIS/TpMqttNodeRed/wiki)](https://github.com/AlCoISIS/TpMqttNodeRed/wiki) |
 
 **Bibliothèques Arduino** (Croquis → Inclure une bibliothèque → Gérer les bibliothèques) :
 - **PubSubClient** (Nick O'Leary) : client MQTT
 - **DFRobot_BloodOxygen_S** (DFRobot) : capteur SEN0518
 
-## 3. Composants nécessaires 
+## 3. Composants nécessaires (parts required)
 
 | Qté | Composant | Référence |
 |---|---|---|
@@ -114,9 +201,10 @@ Avant de reproduire ce projet, il faut avoir installé :
 
 **Pourquoi deux bus I2C sur le nœud principal ?** L'ESP32 possède **deux contrôleurs I2C**. Le nœud principal est **maître** sur le bus 1 pour lire le capteur, et **esclave** sur le bus 0 pour répondre au diagnostic. Les deux rôles ne peuvent pas cohabiter sur les mêmes fils. Nous l'avons d'abord essayé, et ça ne fonctionnait pas .
 
-<img width="1200" height="1600" alt="WhatsApp Image 2026-11-25 at 14 19 34" src="https://github.com/user-attachments/assets/1dbab5e5-10ec-46ed-9330-755409c012bc" />
-
-<img width="1200" height="1600" alt="WhatsApp Image 2026-11-25 at 14 18 18" src="https://github.com/user-attachments/assets/10b9330c-d261-49f6-83e5-5dbf6d8126a8" />
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/1dbab5e5-10ec-46ed-9330-755409c012bc" alt="Photo du montage" width="360">
+  <img src="https://github.com/user-attachments/assets/10b9330c-d261-49f6-83e5-5dbf6d8126a8" alt="Photo du montage" width="360">
+</p>
 
 ## 5. Fonctionnement de chaque nœud
 
@@ -139,7 +227,9 @@ Toutes les 2 s, il demande **1 octet** (le code d'erreur) au nœud principal et 
 | (aucune réponse) | Erreur : aucune reponse du Slave | On débranche la liaison I2C ou on éteint le principal |
 
 
-<img width="603" height="746" alt="errur 0" src="https://github.com/user-attachments/assets/781ccc42-0638-4793-a0e9-bb419e45b19c" />
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/781ccc42-0638-4793-a0e9-bb419e45b19c" alt="Serial Monitor du nœud de diagnostic" width="360">
+</p>
 
 ### 5.3 Nœud de pilotage
 - La **LED** est commandée **uniquement par MQTT**, sur le topic `esp32/output` (`on` / `off`). Elle obéit à la fois à l'interrupteur du dashboard et à l'alarme de Node-RED.
@@ -168,11 +258,12 @@ Broker : **Mosquitto** sur le Raspberry Pi, `172.18.32.39:1883`.
 
 ## 7. Flow Node-RED et dashboard
 
-<img width="1200" height="1600" alt="WhatsApp Image 2026-11-25 at 14 31 41" src="https://github.com/user-attachments/assets/9c7b5e67-8d00-488b-b6e5-1ef31b327e49" />
-<img width="1600" height="1200" alt="WhatsApp Image 2026-11-25 at 14 31 48" src="https://github.com/user-attachments/assets/dff4b898-12bb-46eb-88fb-ca52fa74703d" />
-<img width="1200" height="1600" alt="WhatsApp Image 2026-11-25 at 14 37 38" src="https://github.com/user-attachments/assets/d52c05b6-4a05-4895-8a6b-ceb83080b113" />
-<img width="1200" height="1600" alt="WhatsApp Image 2026-11-25 at 14 37 37" src="https://github.com/user-attachments/assets/968c0f47-eb07-4e16-ae11-c32c40d7b398" />
-
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/9c7b5e67-8d00-488b-b6e5-1ef31b327e49" alt="Photo du montage" width="360">
+  <img src="https://github.com/user-attachments/assets/dff4b898-12bb-46eb-88fb-ca52fa74703d" alt="Photo du montage" width="480">
+  <img src="https://github.com/user-attachments/assets/d52c05b6-4a05-4895-8a6b-ceb83080b113" alt="Photo du montage" width="360">
+  <img src="https://github.com/user-attachments/assets/968c0f47-eb07-4e16-ae11-c32c40d7b398" alt="Photo du montage" width="360">
+</p>
 
 Le flow (`node-red/flow_miniprojet_cardio.json`) est organisé en 4 parties.
 
@@ -202,9 +293,16 @@ Un **appui long (≥ 1,5 s)** sur le bouton physique démarre ou arrête l'enreg
 
 ---
 
-## 8.  le code :
+## 8. Le code
 
-Le code complet et commenté se trouve dans le dossier : https://github.com/mirabcb/tp_iot-.git .
+Le code complet et commenté se trouve dans le dépôt : [[github.com/mirabcb/tp_iot-](https://github.com/mirabcb/tp_iot-)](https://github.com/mirabcb/tp_iot-)
+
+| Fichier | Rôle |
+|---|---|
+| `noeud_principal.ino` | Lit le capteur, envoie les mesures en JSON par MQTT, répond au diagnostic en I2C |
+| `noeud_diagnostic.ino` | Demande le code d'erreur toutes les 2 s et l'affiche en clair |
+| `noeud_pilotage.ino` | Allume/éteint la LED selon MQTT, envoie l'état du bouton |
+| `flow_miniprojet_cardio.json` | Flow Node-RED : dashboard, alarme, enregistrement CSV |
 
 
 ## 9. Démonstration et tests
@@ -263,14 +361,14 @@ Le code complet et commenté se trouve dans le dossier : https://github.com/mira
 
 ## 12. Références
 
-- DFRobot, *Gravity: MAX30102 PPG Heart Rate and Oximeter Sensor (SEN0518)*, [wiki DFRobot](https://wiki.dfrobot.com/SKU_SEN0518_Gravity_MAX30102_Heart_Rate_and_Oximeter_Sensor)
-- DFRobot, bibliothèque [DFRobot_BloodOxygen_S](https://github.com/DFRobot/DFRobot_BloodOxygen_S)
-- A. Combes, [TpMqttNodeRed : wiki du cours](https://github.com/AlCoISIS/TpMqttNodeRed/wiki) (I2C maître/esclave, capteur cardiaque)
-- Random Nerd Tutorials, [ESP32 MQTT Publish Subscribe](https://randomnerdtutorials.com/esp32-mqtt-publish-subscribe-arduino-ide/)
-- N. O'Leary, [PubSubClient](https://github.com/knolleary/pubsubclient)
-- [Node-RED documentation](https://nodered.org/docs/) · [node-red-dashboard](https://flows.nodered.org/node/node-red-dashboard)
-- [Eclipse Mosquitto](https://mosquitto.org/)
-- Espressif, [ESP32 Arduino Core : I2C](https://docs.espressif.com/projects/arduino-esp32/en/latest/api/i2c.html)
+- DFRobot, *Gravity: MAX30102 PPG Heart Rate and Oximeter Sensor (SEN0518)*, [[wiki DFRobot](https://wiki.dfrobot.com/SKU_SEN0518_Gravity_MAX30102_Heart_Rate_and_Oximeter_Sensor)](https://wiki.dfrobot.com/SKU_SEN0518_Gravity_MAX30102_Heart_Rate_and_Oximeter_Sensor)
+- DFRobot, bibliothèque [[DFRobot_BloodOxygen_S](https://github.com/DFRobot/DFRobot_BloodOxygen_S)](https://github.com/DFRobot/DFRobot_BloodOxygen_S)
+- A. Combes, [[TpMqttNodeRed : wiki du cours](https://github.com/AlCoISIS/TpMqttNodeRed/wiki)](https://github.com/AlCoISIS/TpMqttNodeRed/wiki) (I2C maître/esclave, capteur cardiaque)
+- Random Nerd Tutorials, [[ESP32 MQTT Publish Subscribe](https://randomnerdtutorials.com/esp32-mqtt-publish-subscribe-arduino-ide/)](https://randomnerdtutorials.com/esp32-mqtt-publish-subscribe-arduino-ide/)
+- N. O'Leary, [[PubSubClient](https://github.com/knolleary/pubsubclient)](https://github.com/knolleary/pubsubclient)
+- [[Node-RED documentation](https://nodered.org/docs/)](https://nodered.org/docs/) · [[node-red-dashboard](https://flows.nodered.org/node/node-red-dashboard)](https://flows.nodered.org/node/node-red-dashboard)
+- [[Eclipse Mosquitto](https://mosquitto.org/)](https://mosquitto.org/)
+- Espressif, [[ESP32 Arduino Core : I2C](https://docs.espressif.com/projects/arduino-esp32/en/latest/api/i2c.html)](https://docs.espressif.com/projects/arduino-esp32/en/latest/api/i2c.html)
 
 ---
 
@@ -279,8 +377,4 @@ Le code complet et commenté se trouve dans le dossier : https://github.com/mira
 - Amira Ben Cheikh Belgacem
 - Nour Hammadi
 
-Encadrants : A. Combes 
-
-
-
-
+Encadrants : A. Combes
