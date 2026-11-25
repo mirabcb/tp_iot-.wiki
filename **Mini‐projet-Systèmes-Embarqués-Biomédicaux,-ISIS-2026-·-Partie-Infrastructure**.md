@@ -25,8 +25,7 @@ Quand le BPM dépasse un seuil réglable, ou en cas de panne (capteur débranch�
 9. [Démonstration et tests](#9-démonstration-et-tests)
 10. [Difficultés rencontrées et solutions](#10-difficultés-rencontrées-et-solutions)
 11. [Améliorations et perspectives](#11-améliorations-et-perspectives)
-12. [Code source](#12-code-source)
-13. [Références](#13-références)
+12. [Références](#13-références)
 
 
 ## 1. Project overview
