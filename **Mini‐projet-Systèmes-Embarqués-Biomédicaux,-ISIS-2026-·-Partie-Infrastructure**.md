@@ -2,10 +2,9 @@
 
 **Mini-projet Systèmes Embarqués Biomédicaux, ISIS 2026 · Partie Infrastructure**
 **Thème choisi : douleurs thoraciques**
+<img width="2048" height="1181" alt="d59b3a7c-1e52-489d-b587-3232299f3441" src="https://github.com/user-attachments/assets/cffc0972-ebec-4b97-81a6-4f82387f5577" />
 
-> 📸 **À AJOUTER : PHOTO PRINCIPALE DU PROTOTYPE**
-![alt](url)
-> Une belle photo, prise de haut, où l'on voit **les 3 ESP32, le capteur au doigt, la LED allumée et le dashboard sur l'écran du PC**.
+<img width="1200" height="1600" alt="WhatsApp Image 2026-11-25 at 14 13 09" src="https://github.com/user-attachments/assets/5551911e-593f-4e2d-9853-9d13a2674227" />
 
 Ce prototype mesure en continu la **fréquence cardiaque (BPM)** et la **saturation en oxygène (SpO2)** d'un patient avec un capteur optique posé sur le doigt. Les mesures sont envoyées sans fil, par **MQTT**, à un **Raspberry Pi** qui les affiche en temps réel sur un **dashboard Node-RED**.
 
@@ -113,8 +112,9 @@ Avant de reproduire ce projet, il faut avoir installé :
 
 **Pourquoi deux bus I2C sur le nœud principal ?** L'ESP32 possède **deux contrôleurs I2C**. Le nœud principal est **maître** sur le bus 1 pour lire le capteur, et **esclave** sur le bus 0 pour répondre au diagnostic. Les deux rôles ne peuvent pas cohabiter sur les mêmes fils. Nous l'avons d'abord essayé, et ça ne fonctionnait pas .
 
-> 📸 **À AJOUTER : photo rapprochée du câblage réel du nœud principal (capteur + liaison avec le diagnostic)**
-> 📸 **À AJOUTER : photo rapprochée du nœud de pilotage (LED + bouton)**
+<img width="1200" height="1600" alt="WhatsApp Image 2026-11-25 at 14 19 34" src="https://github.com/user-attachments/assets/1dbab5e5-10ec-46ed-9330-755409c012bc" />
+
+<img width="1200" height="1600" alt="WhatsApp Image 2026-11-25 at 14 18 18" src="https://github.com/user-attachments/assets/10b9330c-d261-49f6-83e5-5dbf6d8126a8" />
 
 ## 5. Fonctionnement de chaque nœud
 
@@ -134,12 +134,10 @@ Toutes les 2 s, il demande **1 octet** (le code d'erreur) au nœud principal et 
 | 1 | Perte du Wifi | On coupe le routeur WiFi |
 | 2 | Capteur non connecte | On débranche un fil du capteur |
 | 3 | Erreur de lecture du capteur | Capteur branché mais pas de doigt (BPM = -1) |
-| 4 | Temperature hors limites | Température de la carte < 0 °C ou > 50 °C |
-| 5 à 10 | Codes réservés (tension, mémoire, I2C, watchdog…) | Évolutions futures |
 | (aucune réponse) | Erreur : aucune reponse du Slave | On débranche la liaison I2C ou on éteint le principal |
 
-> 📸 **À AJOUTER : capture du Serial Monitor du nœud de diagnostic** dans 2 ou 3 situations (nominal, capteur débranché, WiFi coupé)
 
+<img width="603" height="746" alt="errur 0" src="https://github.com/user-attachments/assets/781ccc42-0638-4793-a0e9-bb419e45b19c" />
 
 ### 5.3 Nœud de pilotage
 - La **LED** est commandée **uniquement par MQTT**, sur le topic `esp32/output` (`on` / `off`). Elle obéit à la fois à l'interrupteur du dashboard et à l'alarme de Node-RED.
@@ -168,9 +166,11 @@ Broker : **Mosquitto** sur le Raspberry Pi, `172.18.32.39:1883`.
 
 ## 7. Flow Node-RED et dashboard
 
-> 📸 **À AJOUTER : SCREENSHOT DU FLOW NODE-RED COMPLET** (onglet « Mini-projet Cardio », dézoomé pour voir tous les nœuds)
+<img width="1200" height="1600" alt="WhatsApp Image 2026-11-25 at 14 31 41" src="https://github.com/user-attachments/assets/9c7b5e67-8d00-488b-b6e5-1ef31b327e49" />
+<img width="1600" height="1200" alt="WhatsApp Image 2026-11-25 at 14 31 48" src="https://github.com/user-attachments/assets/dff4b898-12bb-46eb-88fb-ca52fa74703d" />
+<img width="1200" height="1600" alt="WhatsApp Image 2026-11-25 at 14 37 38" src="https://github.com/user-attachments/assets/d52c05b6-4a05-4895-8a6b-ceb83080b113" />
+<img width="1200" height="1600" alt="WhatsApp Image 2026-11-25 at 14 37 37" src="https://github.com/user-attachments/assets/968c0f47-eb07-4e16-ae11-c32c40d7b398" />
 
-> 📸 **À AJOUTER : SCREENSHOT DU DASHBOARD** (`http://172.18.32.39:1880/ui`), si possible un en état normal et un en alarme (popup rouge)
 
 Le flow (`node-red/flow_miniprojet_cardio.json`) est organisé en 4 parties.
 
