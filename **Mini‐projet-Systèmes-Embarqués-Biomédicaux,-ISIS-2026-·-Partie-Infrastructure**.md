@@ -71,3 +71,215 @@ Avant de reproduire ce projet, il faut avoir installé :
 **Bibliothèques Arduino** (Croquis → Inclure une bibliothèque → Gérer les bibliothèques) :
 - **PubSubClient** (Nick O'Leary) : client MQTT
 - **DFRobot_BloodOxygen_S** (DFRobot) : capteur SEN0518
+
+## 3. Composants nécessaires 
+
+| Qté | Composant | Référence |
+|---|---|---|
+| 3 | Carte ESP32 | DFRobot **FireBeetle ESP32** |
+| 1 | Capteur de fréquence cardiaque et d'oxymétrie | DFRobot **Gravity SEN0518** (MAX30102, I2C, adresse 0x57) |
+| 1 | Raspberry Pi 4 + carte SD + alimentation | Raspberry Pi OS, IP 172.18.32.39 |
+| 1 | LED rouge 5 mm | |
+| 1 | Résistance 220 Ω | pour la LED |
+| 1 | Bouton poussoir | |
+| 2 | Breadboards | |
+| ~15 | Fils Dupont mâle/mâle et mâle/femelle | |
+| 3 | Câbles micro-USB | alimentation et programmation des ESP32 |
+| 1 | PC | Arduino IDE + navigateur |
+
+## 4. Schémas électriques
+
+### Nœud principal ↔ capteur (bus I2C n°1, le principal est maître)
+| Capteur SEN0518 | ESP32 principal |
+|---|---|
+| VCC (rouge) | 3V3 |
+| GND (noir) | GND |
+| D/T = SDA (vert) | **GPIO25** |
+| C/T = SCL (bleu) | **GPIO26** |
+
+⚠️ Le sélecteur du module doit être sur **I2C** (pas UART).
+
+### Nœud principal ↔ nœud de diagnostic (bus I2C n°0, le principal est esclave 0x55)
+| ESP32 principal | ESP32 diagnostic |
+|---|---|
+| **GPIO21** (SDA) | **GPIO21** (SDA) |
+| **GPIO22** (SCL) | **GPIO22** (SCL) |
+| **GND** | **GND** (masse commune obligatoire) |
+
+### Nœud de pilotage
+| Composant | Branchement |
+|---|---|
+| LED rouge | GPIO26 → résistance 220 Ω → LED (+) ; LED (−) → GND |
+| Bouton poussoir | GPIO25 → bouton → GND (pull-up interne activé dans le code) |
+
+**Pourquoi deux bus I2C sur le nœud principal ?** L'ESP32 possède **deux contrôleurs I2C**. Le nœud principal est **maître** sur le bus 1 pour lire le capteur, et **esclave** sur le bus 0 pour répondre au diagnostic. Les deux rôles ne peuvent pas cohabiter sur les mêmes fils. Nous l'avons d'abord essayé, et ça ne fonctionnait pas .
+
+> 📸 **À AJOUTER : photo rapprochée du câblage réel du nœud principal (capteur + liaison avec le diagnostic)**
+> 📸 **À AJOUTER : photo rapprochée du nœud de pilotage (LED + bouton)**
+
+## 5. Fonctionnement de chaque nœud
+
+### 5.1 Nœud principal
+- Toutes les **secondes**, il vérifie que le capteur répond sur le bus I2C. S'il ne répond pas : `capteurOK = false` et code d'erreur **2**.
+- Si le capteur est rebranché, il est **réinitialisé automatiquement**, sans redémarrer l'ESP32.
+- Toutes les **4 secondes**, il lit BPM, SpO2 et la température de la carte, calcule le code d'erreur et publie un JSON sur MQTT.
+- Le WiFi et le MQTT sont gérés **sans bloquer le programme** : si le WiFi tombe, l'ESP32 continue de lire le capteur et de répondre au diagnostic, et envoie le code **1** (Perte du Wifi).
+- Il s'annonce `online` au broker et laisse un **Last Will** `offline` : si l'ESP32 disparaît, le broker prévient Node-RED automatiquement.
+
+### 5.2 Nœud de diagnostic (« valise de diagnostic »)
+Toutes les 2 s, il demande **1 octet** (le code d'erreur) au nœud principal et affiche sa signification :
+
+| Code | Message affiché | Situation de test |
+|---|---|---|
+| 0 | Aucune erreur | Doigt posé, mesure valide |
+| 1 | Perte du Wifi | On coupe le routeur WiFi |
+| 2 | Capteur non connecte | On débranche un fil du capteur |
+| 3 | Erreur de lecture du capteur | Capteur branché mais pas de doigt (BPM = -1) |
+| 4 | Temperature hors limites | Température de la carte < 0 °C ou > 50 °C |
+| 5 à 10 | Codes réservés (tension, mémoire, I2C, watchdog…) | Évolutions futures |
+| (aucune réponse) | Erreur : aucune reponse du Slave | On débranche la liaison I2C ou on éteint le principal |
+
+> 📸 **À AJOUTER : capture du Serial Monitor du nœud de diagnostic** dans 2 ou 3 situations (nominal, capteur débranché, WiFi coupé)
+
+
+### 5.3 Nœud de pilotage
+- La **LED** est commandée **uniquement par MQTT**, sur le topic `esp32/output` (`on` / `off`). Elle obéit à la fois à l'interrupteur du dashboard et à l'alarme de Node-RED.
+- Le **bouton** publie `down` (appuyé) ou `up` (relâché) sur `esp32/button1`, avec un anti-rebond de 30 ms. Il ne commande pas la LED directement : c'est Node-RED qui décide.
+
+---
+
+## 6. Communication MQTT
+
+Broker : **Mosquitto** sur le Raspberry Pi, `172.18.32.39:1883`.
+
+| Topic | Émetteur → récepteur | Contenu |
+|---|---|---|
+| `projet/principal/data` | Principal → Node-RED | JSON des mesures (toutes les 4 s) |
+| `projet/principal/bpm`, `spo2`, `code` | Principal → Node-RED | valeurs seules |
+| `projet/principal/online` | Principal (ou broker) → Node-RED | `online` / `offline` (Last Will) |
+| `projet/principal/seuil` | Node-RED → Principal | seuil BPM réglé sur le dashboard |
+| `esp32/output` | Node-RED → Pilotage | `on` / `off` |
+| `esp32/button1` | Pilotage → Node-RED | `down` / `up` |
+
+**Exemple de message JSON** (amélioration demandée : données au format JSON) :
+```json
+{"bpm":78,"spo2":98,"temp":26.0,"doigt":true,"capteur":true,"code":0,"seuil":100}
+```
+---
+
+## 7. Flow Node-RED et dashboard
+
+> 📸 **À AJOUTER : SCREENSHOT DU FLOW NODE-RED COMPLET** (onglet « Mini-projet Cardio », dézoomé pour voir tous les nœuds)
+
+> 📸 **À AJOUTER : SCREENSHOT DU DASHBOARD** (`http://172.18.32.39:1880/ui`), si possible un en état normal et un en alarme (popup rouge)
+
+Le flow (`node-red/flow_miniprojet_cardio.json`) est organisé en 4 parties.
+
+**1. Affichage des mesures (groupe Patient)**
+`mqtt in projet/principal/data` → fonction « Extraire BPM / SpO2 » → jauge BPM + graphique BPM + graphique SpO2 (5 dernières minutes). Les mesures invalides (-1) sont ignorées. On affiche aussi l'état du capteur et si le nœud principal est en ligne.
+
+**2. Pilotage (groupe Pilotage)**
+- Interrupteur **LED** → commande la LED du nœud de pilotage.
+- **État du bouton physique** : APPUYÉ / RELÂCHÉ.
+
+**3. Logique d'alarme (groupe Alarme)**
+La fonction **« Logique d'alarme »** reçoit les mesures, l'état en ligne, le bouton, le seuil (curseur), l'interrupteur « Surveillance » et le bouton « Acquitter ». Elle déclenche l'alarme si :
+- le **BPM dépasse le seuil** ;
+- le **capteur est débranché** ;
+- le **nœud principal est hors ligne**.
+
+Quand l'alarme se déclenche :
+- la **LED s'allume** (`on` sur `esp32/output`) ;
+- une **popup rouge** apparaît ;
+- l'**état** s'affiche en rouge ;
+- une **sirène** sonne, accompagnée d'une **voix** (« Alerte, fréquence cardiaque trop élevée… »).
+
+**Prise en compte du bouton** (exigence de la consigne) : un **appui court** acquitte l'alarme, ce qui éteint la LED et coupe la sirène. L'alarme se **réarme automatiquement** quand le problème disparaît, ou quand une autre cause apparaît.
+
+**4. Enregistrement des données**
+Un **appui long (≥ 1,5 s)** sur le bouton physique démarre ou arrête l'enregistrement. Les mesures valides sont stockées dans Node-RED et **téléchargeables en CSV** depuis le dashboard (lien « 📥 Télécharger les mesures »), ou directement à l'adresse `http://172.18.32.39:1880/cardio.csv`.
+
+---
+
+## 8.  le code :
+
+Le code complet et commenté se trouve dans le dossier : https://github.com/mirabcb/tp_iot-.git .
+
+
+## 9. Démonstration et tests
+
+| # | Action | Résultat attendu | ✔ |
+|---|---|---|---|
+| 1 | Doigt posé sur le capteur | Courbes BPM et SpO2 et jauge sur le dashboard ; diagnostic : « Aucune erreur » | |
+| 2 | Interrupteur LED sur le dashboard | La LED du nœud de pilotage s'allume / s'éteint | |
+| 3 | Appui sur le bouton physique | « APPUYÉ / RELÂCHÉ » sur le dashboard | |
+| 4 | Seuil réglé sous le BPM actuel (ex. 60) | LED allumée + popup + sirène + voix | |
+| 5 | Appui court sur le bouton | Alarme acquittée : LED éteinte, sirène coupée | |
+| 6 | Débrancher un fil du capteur | Alarme « Capteur débranché » ; diagnostic : code 2 « Capteur non connecte » | |
+| 7 | Rebrancher le capteur | Retour automatique à la normale | |
+| 8 | Couper le routeur WiFi | Diagnostic : code 1 « Perte du Wifi » ; dashboard : principal HORS LIGNE | |
+| 9 | Débrancher la liaison I2C | Diagnostic : « aucune reponse du Slave » | |
+| 10 | Appui long sur le bouton, puis téléchargement CSV | Fichier CSV avec date, BPM, SpO2 | |
+
+> 🎥 **À AJOUTER (facultatif) : courte vidéo ou GIF de la démonstration**
+
+---
+
+## 10. Difficultés rencontrées et solutions
+
+| Problème | Cause | Solution |
+|---|---|---|
+| `init fail!` en boucle sur le capteur | Capteur câblé sur d'autres broches que celles du code | Faire correspondre le câblage au code : capteur sur le bus 1 (GPIO25/26) |
+| Le diagnostic ne recevait rien quand le capteur était absent | `while (!MAX30102.begin())` bloquait tout le programme avant le démarrage de l'esclave I2C | Esclave démarré en premier + détection non bloquante du capteur |
+| Capteur et diagnostic branchés en parallèle sur les mêmes SDA/SCL | Un même ESP32 ne peut pas être maître et esclave sur les mêmes fils | Deux bus séparés : `Wire` (esclave) et `TwoWire(1)` (maître) |
+| Le scanner I2C du Master trouvait 0x57 au lieu de 0x55 | Le Master était relié aux broches du capteur | Rebranchement : Master ↔ bus 0 du principal uniquement |
+| Bouton et LED sur la même broche (GPIO25) en fusionnant les codes du TP | Les deux codes du TP utilisaient la même broche | Bouton sur GPIO25, LED sur GPIO26 |
+| Le bouton allumait la LED directement | Code local qui court-circuitait Node-RED | LED commandée uniquement par MQTT |
+| Nœuds « unknown » et dashboard bloqué sur « Loading » | Mélange de Dashboard 2.0 et de l'ancien node-red-dashboard + imports en double | Nettoyage complet des flows et des nœuds de configuration, un seul dashboard |
+| BPM = -1 | Doigt mal posé ou qui bouge | Bracelet serré, doigt immobile pendant 20 à 30 s |
+
+---
+
+## 11. Améliorations et perspectives
+
+**Améliorations réalisées (au-delà du minimum) :**
+- ✅ Transfert des données au **format JSON** via MQTT
+- ✅ Mesure de la **SpO2** en plus du BPM
+- ✅ **Seuil réglable** depuis le dashboard et renvoyé à l'ESP32
+- ✅ **Last Will MQTT** : détection automatique d'un nœud hors ligne
+- ✅ Alarme multi-causes (BPM, capteur débranché, nœud hors ligne) avec **acquittement** et réarmement automatique
+- ✅ **Sirène et voix** sur le dashboard
+- ✅ **Enregistrement des mesures** par appui long et **export CSV**
+- ✅ Détection et **reconnexion à chaud** du capteur
+
+**Pistes :**
+- Alarme locale (buzzer) sur le nœud principal, qui fonctionne même sans réseau
+- Historisation dans **InfluxDB + Grafana**
+- Notification par e-mail ou Telegram en cas d'alarme
+
+---
+
+
+## 12. Références
+
+- DFRobot, *Gravity: MAX30102 PPG Heart Rate and Oximeter Sensor (SEN0518)*, [wiki DFRobot](https://wiki.dfrobot.com/SKU_SEN0518_Gravity_MAX30102_Heart_Rate_and_Oximeter_Sensor)
+- DFRobot, bibliothèque [DFRobot_BloodOxygen_S](https://github.com/DFRobot/DFRobot_BloodOxygen_S)
+- A. Combes, [TpMqttNodeRed : wiki du cours](https://github.com/AlCoISIS/TpMqttNodeRed/wiki) (I2C maître/esclave, capteur cardiaque)
+- Random Nerd Tutorials, [ESP32 MQTT Publish Subscribe](https://randomnerdtutorials.com/esp32-mqtt-publish-subscribe-arduino-ide/)
+- N. O'Leary, [PubSubClient](https://github.com/knolleary/pubsubclient)
+- [Node-RED documentation](https://nodered.org/docs/) · [node-red-dashboard](https://flows.nodered.org/node/node-red-dashboard)
+- [Eclipse Mosquitto](https://mosquitto.org/)
+- Espressif, [ESP32 Arduino Core : I2C](https://docs.espressif.com/projects/arduino-esp32/en/latest/api/i2c.html)
+
+---
+
+## Équipe
+- Oumayma Mhiri
+- Amira Ben Cheikh Belgacem
+- Nour Hammadi
+
+Encadrants : A. Combes 
+
+
+
+
