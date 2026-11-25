@@ -31,7 +31,8 @@ Quand le BPM dépasse un seuil réglable, ou en cas de panne (capteur débranch�
 
 Architecture du système :
 
-(architecture image)
+<img width="1599" height="976" alt="shemmmmma drawio" src="https://github.com/user-attachments/assets/613f5966-4438-4809-9b1c-3cfc43cc1aab" />
+
 
 Le système est composé de **5 éléments** :
 
