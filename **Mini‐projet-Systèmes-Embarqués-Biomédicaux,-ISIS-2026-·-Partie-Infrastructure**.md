@@ -33,10 +33,11 @@ Architecture du système :
  
  
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/480ea251-d577-46e8-8fd0-f87dfb970a3c" alt="Schéma d'architecture du système" width="850">
+  <img src="https://github.com/user-attachments/assets/d86019b1-6762-42f2-aff5-cd294d9d9ed0" alt="Schéma d'architecture du système" width="850" >
+
 </p>
 Le système est composé de **5 éléments** :
- 
+
 | Élément | Rôle | Liaisons |
 |---|---|---|
 | **ESP32 n°1 : nœud principal** | Lit le capteur cardiaque, publie BPM et SpO2 en JSON, calcule un code d'erreur | I2C (capteur) · I2C (diagnostic) · WiFi/MQTT |
