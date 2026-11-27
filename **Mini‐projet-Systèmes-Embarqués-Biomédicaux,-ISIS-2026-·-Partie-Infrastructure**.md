@@ -180,7 +180,7 @@ Broker : **Mosquitto** sur le Raspberry Pi, `172.18.32.39:1883`.
 
 
 </p>
-Le flow (`node-red/flow_miniprojet_cardio.json`) est organisé en 4 parties.
+Le flow (`node-red/Flows.json`) est organisé en 4 parties.
  
 **1. Affichage des mesures (groupe Patient)**
 `mqtt in projet/principal/data` → fonction « Extraire BPM / SpO2 » → jauge BPM + graphique BPM + graphique SpO2 (5 dernières minutes). Les mesures invalides (-1) sont ignorées. On affiche aussi l'état du capteur et si le nœud principal est en ligne.
@@ -214,7 +214,7 @@ Le code complet et commenté se trouve dans le dépôt : [github.com/mirabcb/tp_
 | `noeud_principal.ino` | Lit le capteur, envoie les mesures en JSON par MQTT, répond au diagnostic en I2C |
 | `noeud_diagnostic.ino` | Demande le code d'erreur toutes les 2 s et l'affiche en clair |
 | `noeud_pilotage.ino` | Allume/éteint la LED selon MQTT, envoie l'état du bouton |
-| `flow_miniprojet_cardio.json` | Flow Node-RED : dashboard, alarme, enregistrement CSV |
+| `Flows.json` | Flow Node-RED : dashboard, alarme, enregistrement CSV |
  
  
 ## 9. Démonstration et tests
