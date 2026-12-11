@@ -207,8 +207,8 @@ Le script `tinyml/sisfall_3classes_edge_impulse.py` convertit SisFall en CSV lis
 | normal | 1 416 | 372 |
 | chute | 1 425 | 373 |
 | **Total** | **4 263 (79 %)** | **1 117 (21 %)** |
+<img width="376" height="272" alt="4777797d-7c01-497f-9c2e-7a171522e2b1" src="https://github.com/user-attachments/assets/d41f9d4b-7694-4941-ab65-3b3cb7bc7faa" />
 
-> **À COMPLÉTER** : ajouter vos propres enregistrements à ce tableau.
 
 ### 5.4 Import dans Edge Impulse
 1. *Data acquisition* → *Add data* → *Upload data*.
