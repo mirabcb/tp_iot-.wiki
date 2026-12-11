@@ -50,7 +50,7 @@ Les chutes sont la première cause d'accident chez les personnes âgées. Après
 
 | Classe | Mouvements | Rôle dans le système |
 |---|---|---|
-| `marche` | marcher, marcher vite, monter et descendre des escaliers  | **controler l'objectif du marche du jour ** |
+| `marche` | marcher, marcher vite, monter et descendre des escaliers  | controler l'objectif du marche du jour  |
 | `normal` | s'asseoir, se lever, se coucher, se pencher, rester debout, petit saut | **Situation normale** |
 | `chute` | chutes en avant, en arrière, sur le côté, en s'asseyant, en se relevant… | **Classe critique** : alarme, LED, assistant |
 
@@ -101,8 +101,15 @@ flowchart LR
 
 Exemple de résultat d'inférence :
 ```json
-{"classe":"marche","confiance":0.91,"probas":{"chute":0.02,"marche":0.91,"normal":0.07},
- "p_chute":0.02,"votes":0,"chute":false,"seuil":0.80,"inference_ms":12}
+[TINYML] classe=normal confiance=0.93 p_chute=0.00 vote=0/3 temps=7 ms
+[TINYML] classe=normal confiance=0.93 p_chute=0.00 vote=0/3 temps=7 ms
+[TINYML] classe=normal confiance=0.95 p_chute=0.00 vote=0/3 temps=7 ms
+[TINYML] classe=normal confiance=0.95 p_chute=0.00 vote=0/3 temps=7 ms
+[TINYML] classe=normal confiance=0.96 p_chute=0.00 vote=0/3 temps=7 ms
+[TINYML] classe=normal confiance=0.95 p_chute=0.00 vote=0/3 temps=7 ms
+[TINYML] classe=normal confiance=0.98 p_chute=0.00 vote=0/3 temps=7 ms
+[TINYML] classe=normal confiance=0.98 p_chute=0.00 vote=0/3 temps=7 ms
+
 ```
 Exemple d'événement de chute :
 ```json
