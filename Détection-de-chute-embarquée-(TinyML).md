@@ -4,12 +4,7 @@
 **Thématique choisie : maintien à domicile et autonomie**
 
 <p align="center">
-  <img
-    src="https://github.com/user-attachments/assets/5cba156f-9794-4252-ab8f-27e023e77b31"
-    alt="Présentation du projet VigiSenior"
-    width="700"
-    style="max-width:100%; height:auto;"
-  />
+<img src="https://github.com/user-attachments/assets/5cba156f-9794-4252-ab8f-27e023e77b31" alt="fb563a9d-1415-4e14-949e-361123d6f162" width="760" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 </p>
 
 Dans la partie Infrastructure, nous avons construit un moniteur cardiaque connecté. Dans cette partie, nous ajoutons au **nœud principal** un accéléromètre et un **modèle d'intelligence artificielle embarqué (TinyML)**. Il reconnaît en temps réel, **directement sur l'ESP32**, ce que fait une personne âgée qui vit seule : **marcher**, une activité **normale** (s'asseoir, se lever, se pencher…) ou **tomber**.
@@ -63,7 +58,7 @@ Les chutes sont la première cause d'accident chez les personnes âgées. Après
 
 <p align="center">
   <!-- À COMPLÉTER : votre schéma d'architecture mis à jour (indispensable), avec le bloc TinyML et les nouveaux topics -->
-  <img src="LIEN_SCHEMA_ARCHITECTURE_TINYML" alt="Schéma d'architecture avec TinyML" width="850">
+  <img src="LIEN_SCHEMA_ARCHITECTURE_TINYML" alt="Schéma d&#x27;architecture avec TinyML" width="760" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 </p>
 
 Version texte du schéma (rendu automatique par GitHub) :
@@ -212,7 +207,9 @@ Le script `tinyml/sisfall_3classes_edge_impulse.py` convertit SisFall en CSV lis
 | normal | 1 416 | 372 |
 | chute | 1 425 | 373 |
 | **Total** | **4 263 (79 %)** | **1 117 (21 %)** |
-<img width="376" height="272" alt="4777797d-7c01-497f-9c2e-7a171522e2b1" src="https://github.com/user-attachments/assets/d41f9d4b-7694-4941-ab65-3b3cb7bc7faa" />
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/d41f9d4b-7694-4941-ab65-3b3cb7bc7faa" alt="4777797d-7c01-497f-9c2e-7a171522e2b1" width="376" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
+</p>
 
 
 ### 5.4 Import dans Edge Impulse
@@ -222,7 +219,7 @@ Le script `tinyml/sisfall_3classes_edge_impulse.py` convertit SisFall en CSV lis
 
 <p align="center">
  
-  <img width="1917" height="877" alt="7830c3e2-b0ae-4b49-941e-53975347c80f" src="https://github.com/user-attachments/assets/ec101b46-725f-40b8-bc7f-e18f3acc4dd9" />
+  <img src="https://github.com/user-attachments/assets/ec101b46-725f-40b8-bc7f-e18f3acc4dd9" alt="7830c3e2-b0ae-4b49-941e-53975347c80f" width="760" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 </p>
 
 ---
@@ -232,7 +229,7 @@ Le script `tinyml/sisfall_3classes_edge_impulse.py` convertit SisFall en CSV lis
 ## 6. La chaîne Edge Impulse
 
 <p align="center">
- <img width="1917" height="882" alt="958207573_2986360838391662_7226748832119280326_n" src="https://github.com/user-attachments/assets/be0bbb59-a26e-4522-8325-0bfb33523839" />
+ <img src="https://github.com/user-attachments/assets/be0bbb59-a26e-4522-8325-0bfb33523839" alt="958207573_2986360838391662_7226748832119280326_n" width="760" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 </p>
 
 
@@ -259,7 +256,7 @@ Le script `tinyml/sisfall_3classes_edge_impulse.py` convertit SisFall en CSV lis
 Pour chaque axe, le bloc calcule des **caractéristiques statistiques** (RMS, asymétrie, aplatissement…) et l'**énergie dans chaque bande de fréquence**. Pour une chute, on voit un **pic d'énergie très fort et bref** (l'impact). La marche montre une **énergie régulière vers 1 à 2 Hz** (le rythme des pas). Une activité normale a une **énergie faible**.
 
 <p align="center">
- <img width="1917" height="910" alt="957150324_4435229156728873_8925680923856436252_n" src="https://github.com/user-attachments/assets/585b20ad-54aa-48c6-bcf3-69c654153c36" />
+ <img src="https://github.com/user-attachments/assets/585b20ad-54aa-48c6-bcf3-69c654153c36" alt="957150324_4435229156728873_8925680923856436252_n" width="760" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 </p>
 
 
@@ -290,7 +287,7 @@ Lors du premier entraînement, Edge Impulse a affiché : *« Explicit validation
 ### 7.1 Validation (pendant l'entraînement)
 
 <p align="center">
-  <img width="747" height="580" alt="957153748_1730768095148372_3414404062238770193_n" src="https://github.com/user-attachments/assets/6cf1469f-3251-4362-a0ec-b11b8cdff3d3" />
+  <img src="https://github.com/user-attachments/assets/6cf1469f-3251-4362-a0ec-b11b8cdff3d3" alt="957153748_1730768095148372_3414404062238770193_n" width="747" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 </p>
 
 
@@ -303,7 +300,7 @@ Lors du premier entraînement, Edge Impulse a affiché : *« Explicit validation
 
 <p align="center">
   <!-- À COMPLÉTER : capture Model testing (matrice de confusion + métriques) -->
-  <img src="LIEN_CAPTURE_TEST" alt="Matrice de confusion sur le jeu de test" width="700">
+  <img src="LIEN_CAPTURE_TEST" alt="Matrice de confusion sur le jeu de test" width="700" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 </p>
 
 **Matrice de confusion (%)** : **À COMPLÉTER**
@@ -359,7 +356,7 @@ Tableau à remplir avec *Deployment* (latence, RAM, Flash) et *Model testing* (p
 | **int8** (choisi) | **À COMPLÉTER** | | | | |
 
 <p align="center">
-  <img width="878" height="612" alt="957150446_1898685328242837_2921784761798217729_n" src="https://github.com/user-attachments/assets/29d073ac-e0f9-4214-9310-cb020fdbe752" />
+  <img src="https://github.com/user-attachments/assets/29d073ac-e0f9-4214-9310-cb020fdbe752" alt="957150446_1898685328242837_2921784761798217729_n" width="760" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 
 </p>
 
@@ -435,7 +432,7 @@ if (nFrames >= NSAMP) {                 // 100 échantillons = 2 s
 On y voit la **classe prédite**, la **confiance** et le **temps d'inférence en ms**, comme le demande la consigne.
 
 <p align="center">
- <img width="712" height="522" alt="958207454_1210114631876606_4629478270630392632_n" src="https://github.com/user-attachments/assets/78a98968-0a13-45aa-bc1b-f52ad4fa3b29" />
+ <img src="https://github.com/user-attachments/assets/78a98968-0a13-45aa-bc1b-f52ad4fa3b29" alt="958207454_1210114631876606_4629478270630392632_n" width="712" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 </p>
 
 
@@ -469,7 +466,7 @@ La page **« Test du modèle »** du dashboard calcule la qualité **avec le vra
 
 <p align="center">
   <-- capture de la page Test du modèle -->
-<img width="1919" height="769" alt="Capture d&#39;écran 2026-12-10 162504" src="https://github.com/user-attachments/assets/2f74411c-645b-4661-8bd3-23c2dc6d9ca4" />
+<img src="https://github.com/user-attachments/assets/2f74411c-645b-4661-8bd3-23c2dc6d9ca4" alt="Capture d&#x27;écran 2026-12-10 162504" width="760" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 </p>
 
 
@@ -491,7 +488,7 @@ La page **« Test du modèle »** du dashboard calcule la qualité **avec le vra
 
 <p align="center">
   <!--capture du flow de l'onglet TinyML -->
-  <img width="1919" height="892" alt="Capture d&#39;écran 2026-12-10 161257" src="https://github.com/user-attachments/assets/208ed4ae-a57d-42e0-997d-8ad8d2f2858a" />
+  <img src="https://github.com/user-attachments/assets/208ed4ae-a57d-42e0-997d-8ad8d2f2858a" alt="Capture d&#x27;écran 2026-12-10 161257" width="760" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 </p>
 
 
@@ -513,7 +510,7 @@ La page **« Test du modèle »** du dashboard calcule la qualité **avec le vra
 
 <p align="center">
   <!-- À COMPLÉTER : capture de la page Détection de chute du dashboard -->
-  <img width="1918" height="771" alt="u" src="https://github.com/user-attachments/assets/83bb56d8-a52d-4618-9459-4c374d2011ce" />
+  <img src="https://github.com/user-attachments/assets/83bb56d8-a52d-4618-9459-4c374d2011ce" alt="Dashboard de détection de chute" width="760" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 </p>
 
 
@@ -543,7 +540,7 @@ Chute confirmée (vote 2/3 au-dessus du seuil)
 
 <p align="center">
   <!-- À COMPLÉTER : capture de la page Assistant pendant une conversation -->
-  <img width="1858" height="797" alt="Capture d&#39;écran 2026-12-10 161005" src="https://github.com/user-attachments/assets/7ac81002-a9f1-4667-9bfd-fc42ef1f9d66" />
+  <img src="https://github.com/user-attachments/assets/7ac81002-a9f1-4667-9bfd-fc42ef1f9d66" alt="Capture d&#x27;écran 2026-12-10 161005" width="760" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 </p>
 
 
