@@ -463,9 +463,12 @@ La page **« Test du modèle »** du dashboard calcule la qualité **avec le vra
 | **chute** | | | | |
 
 <p align="center">
-  <!-- À COMPLÉTER : capture de la page Test du modèle -->
-  <img src="LIEN_CAPTURE_TEST_CARTE" alt="Test sur la carte" width="700">
+  <-- capture de la page Test du modèle -->
+<img width="1919" height="769" alt="Capture d&#39;écran 2026-12-10 162504" src="https://github.com/user-attachments/assets/2f74411c-645b-4661-8bd3-23c2dc6d9ca4" />
 </p>
+
+
+
 
 **Performances mesurées sur la carte :**
 
@@ -482,9 +485,11 @@ La page **« Test du modèle »** du dashboard calcule la qualité **avec le vra
 ## 11. Intégration Node-RED : onglet TinyML
 
 <p align="center">
-  <!-- À COMPLÉTER : capture du flow de l'onglet TinyML -->
-  <img src="LIEN_CAPTURE_FLOW_TINYML" alt="Flow de l'onglet TinyML" width="800">
+  <!--capture du flow de l'onglet TinyML -->
+  <img width="1919" height="892" alt="Capture d&#39;écran 2026-12-10 161257" src="https://github.com/user-attachments/assets/208ed4ae-a57d-42e0-997d-8ad8d2f2858a" />
 </p>
+
+
 
 ### 11.1 Installation
 1. Menu ☰ → *Importer* → `node-red/onglets_tinyml_assistant.json` → *Importer*. Si Node-RED signale des nœuds existants : *Remplacer*.
@@ -503,8 +508,9 @@ La page **« Test du modèle »** du dashboard calcule la qualité **avec le vra
 
 <p align="center">
   <!-- À COMPLÉTER : capture de la page Détection de chute du dashboard -->
-  <img src="LIEN_CAPTURE_DASHBOARD_TINYML" alt="Dashboard Détection de chute" width="800">
+  <img width="1918" height="771" alt="u" src="https://github.com/user-attachments/assets/83bb56d8-a52d-4618-9459-4c374d2011ce" />
 </p>
+
 
 ### 11.3 Logique de l'alarme de chute
 ```text
@@ -532,8 +538,9 @@ Chute confirmée (vote 2/3 au-dessus du seuil)
 
 <p align="center">
   <!-- À COMPLÉTER : capture de la page Assistant pendant une conversation -->
-  <img src="LIEN_CAPTURE_ASSISTANT" alt="Assistant Vigi" width="700">
+  <img width="1858" height="797" alt="Capture d&#39;écran 2026-12-10 161005" src="https://github.com/user-attachments/assets/7ac81002-a9f1-4667-9bfd-fc42ef1f9d66" />
 </p>
+
 
 ### 12.1 Principe et sécurité
 Vigi parle à la personne sur une tablette, par écrit et **à voix haute**. Elle peut répondre au clavier, avec des **boutons rapides** (« Je vais bien », « J'ai mal », « Ambulance »), au **micro** ou avec le **bouton physique**.
