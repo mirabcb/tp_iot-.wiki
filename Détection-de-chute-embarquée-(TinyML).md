@@ -1,12 +1,13 @@
-# 🧠 Détection de chute embarquée (TinyML) et assistant « Vigi » : ESP32, Edge Impulse, MQTT et Node-RED
+#  Détection de chute embarquée (TinyML) et assistant « Vigi » : ESP32, Edge Impulse, MQTT et Node-RED
 
 **Mini-projet Systèmes Embarqués Biomédicaux, ISIS 2026 · Partie TinyML**
 **Thématique choisie : maintien à domicile et autonomie**
 
 <p align="center">
-  <!-- À COMPLÉTER : photo du boîtier porté à la ceinture (MPU6050 + nœud principal) -->
-  <img src="LIEN_PHOTO_PROTOTYPE" alt="Photo du prototype porté à la ceinture" width="600">
+<img width="1798" height="1536" alt="fb563a9d-1415-4e14-949e-361123d6f162" src="https://github.com/user-attachments/assets/5cba156f-9794-4252-ab8f-27e023e77b31" />
 </p>
+
+
 
 Dans la partie Infrastructure, nous avons construit un moniteur cardiaque connecté. Dans cette partie, nous ajoutons au **nœud principal** un accéléromètre et un **modèle d'intelligence artificielle embarqué (TinyML)**. Il reconnaît en temps réel, **directement sur l'ESP32**, ce que fait une personne âgée qui vit seule : **marcher**, une activité **normale** (s'asseoir, se lever, se pencher…) ou **tomber**.
 
