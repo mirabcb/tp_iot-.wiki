@@ -1,4 +1,4 @@
-#  Détection de chute embarquée (TinyML) et assistant « Vigi » : ESP32, Edge Impulse, MQTT et Node-RED
+# Détection de chute embarquée (TinyML) et assistant « Vigi » : ESP32, Edge Impulse, MQTT et Node-RED
 
 **Mini-projet Systèmes Embarqués Biomédicaux, ISIS 2026 · Partie TinyML**
 **Thématique choisie : maintien à domicile et autonomie**
@@ -7,16 +7,14 @@
 <img width="1798" height="1536" alt="fb563a9d-1415-4e14-949e-361123d6f162" src="https://github.com/user-attachments/assets/5cba156f-9794-4252-ab8f-27e023e77b31" />
 </p>
 
-
-
 Dans la partie Infrastructure, nous avons construit un moniteur cardiaque connecté. Dans cette partie, nous ajoutons au **nœud principal** un accéléromètre et un **modèle d'intelligence artificielle embarqué (TinyML)**. Il reconnaît en temps réel, **directement sur l'ESP32**, ce que fait une personne âgée qui vit seule : **marcher**, une activité **normale** (s'asseoir, se lever, se pencher…) ou **tomber**.
 
 Quand une **chute** est détectée :
-- le led s'allume
+- la LED s'allume ;
 - une alarme apparaît sur le dashboard ;
 - l'assistant conversationnel **« Vigi »** demande à la personne si elle va bien.
 
-Le bouton du nœud de pilotage permet d'acquitter l'alarme. Sans réponse, les **contacts d'urgence sont prévenus automatiquement**. Le modèle sert aussi à **lutter contre la sédentarité** : le temps de marche est cumulé .
+Le bouton du nœud de pilotage permet d'acquitter l'alarme. Sans réponse, les **contacts d'urgence sont prévenus automatiquement**. Le modèle sert aussi à **lutter contre la sédentarité** : le temps de marche est cumulé.
 
 Ce wiki explique **toutes les étapes, de A à Z**.
 
@@ -46,14 +44,13 @@ Ce wiki explique **toutes les étapes, de A à Z**.
 
 ## 1. Cas d'usage et classes
 
-Les chutes sont la première cause d'accident chez les personnes âgées. Après une chute, la personne ne peut parfois **ni se relever, ni appeler à l'aide**. Notre système  détecte la chute **sans action de la personne**, puis lui parle pour savoir si elle a besoin d'aide.
+Les chutes sont la première cause d'accident chez les personnes âgées. Après une chute, la personne ne peut parfois **ni se relever, ni appeler à l'aide**. Notre système détecte la chute **sans action de la personne**, puis lui parle pour savoir si elle a besoin d'aide.
 
 | Classe | Mouvements | Rôle dans le système |
 |---|---|---|
-| `marche` | marcher, marcher vite, monter et descendre des escaliers  | controler l'objectif du marche du jour  |
+| `marche` | marcher, marcher vite, monter et descendre des escaliers | Contrôler l'objectif de marche du jour |
 | `normal` | s'asseoir, se lever, se coucher, se pencher, rester debout, petit saut | **Situation normale** |
 | `chute` | chutes en avant, en arrière, sur le côté, en s'asseyant, en se relevant… | **Classe critique** : alarme, LED, assistant |
-
 
 ---
 
@@ -99,19 +96,21 @@ flowchart LR
 | `projet/principal/chute` | Principal → Node-RED | Événement « chute confirmée » (après le vote) |
 | `projet/tinyml/seuil` | Node-RED → Principal | Seuil de confiance « chute » réglé sur le dashboard (0,5 à 0,99) |
 
-Exemple de résultat d'inférence :
-```json
+Exemple de sortie du Serial Monitor (une ligne par inférence) :
+```text
 SPO2=-1% BPM=-1 Temp=23.1C
 [TINYML] classe=normal confiance=0.93 p_chute=0.00 vote=0/3 temps=7 ms
 [TINYML] classe=normal confiance=0.93 p_chute=0.00 vote=0/3 temps=7 ms
 [TINYML] classe=normal confiance=0.95 p_chute=0.00 vote=0/3 temps=7 ms
 [TINYML] classe=normal confiance=0.95 p_chute=0.00 vote=0/3 temps=7 ms
 [TINYML] classe=normal confiance=0.96 p_chute=0.00 vote=0/3 temps=7 ms
-[TINYML] classe=normal confiance=0.95 p_chute=0.00 vote=0/3 temps=7 ms
-[TINYML] classe=normal confiance=0.98 p_chute=0.00 vote=0/3 temps=7 ms
-[TINYML] classe=normal confiance=0.98 p_chute=0.00 vote=0/3 temps=7 ms
-
 ```
+
+Exemple de message JSON publié sur `projet/tinyml/result` :
+```json
+{"classe":"normal","confiance":0.95,"inference_ms":7}
+```
+
 Le JSON de `projet/principal/data` (partie Infrastructure) gagne 3 champs : `"mpu"` (accéléromètre présent), `"chute"` (chute en cours) et `"p_chute"`.
 
 ---
@@ -122,9 +121,9 @@ En plus des prérequis de la partie Infrastructure :
 
 | Outil | Pour quoi faire | Lien |
 |---|---|---|
-| Compte **Edge Impulse** (gratuit) | Entraîner le modèle | [[studio.edgeimpulse.com](http://studio.edgeimpulse.com/)](https://studio.edgeimpulse.com/) |
+| Compte **Edge Impulse** (gratuit) | Entraîner le modèle | [studio.edgeimpulse.com](https://studio.edgeimpulse.com/) |
 | **Python 3 + numpy** | Préparer le jeu de données | `pip install numpy` |
-| **Node.js + Edge Impulse CLI** | Enregistrer nos propres données depuis l'ESP32 | `npm install -g edge-impulse-cli` · [doc data forwarder](https://docs.edgeimpulse.com/docs/tools/edge-impulse-cli/cli-data-forwarder) |
+| **Node.js (version LTS) + Edge Impulse CLI** | Enregistrer nos propres données depuis l'ESP32 | `npm install -g edge-impulse-cli` · [doc data forwarder](https://docs.edgeimpulse.com/docs/tools/edge-impulse-cli/cli-data-forwarder) |
 | Bibliothèque Arduino exportée par Edge Impulse | Faire tourner le modèle sur l'ESP32 | générée à l'étape 9 |
 | *(optionnel)* Clé API d'un LLM compatible OpenAI (Mistral, OpenAI, Groq…) ou **Ollama** sur un PC | Conversation naturelle de l'assistant | voir section 12.3 |
 | *(optionnel)* Application **ntfy** sur un téléphone | Recevoir les alertes | [ntfy.sh](https://ntfy.sh/) |
@@ -156,9 +155,7 @@ Le MPU6050 est branché **en parallèle du MAX30102**, sur le **même bus I2C n�
 | SDA | **GPIO25** (même fil que le SDA du MAX30102) |
 | SCL | **GPIO26** (même fil que le SCL du MAX30102) |
 
-
-
-
+L'entrée AD0 du module est reliée à GND (adresse 0x68). Le bus 0 (GPIO21/22, diagnostic) n'est pas modifié.
 
 ---
 
@@ -184,13 +181,12 @@ Conformément à la consigne, nous n'utilisons **que des données réelles** : u
 | Type de signal | accélération 3 axes | accélération 3 axes |
 | Position | taille (ceinture) | ceinture |
 | Plage | ±16 g | ±16 g (registre `0x1C = 0x18`) |
-| Fréquence | 200 Hz | 50 Hz  |
+| Fréquence | 200 Hz | 50 Hz (après rééchantillonnage) |
 | Unité après conversion | m/s² | m/s² |
 
+### 5.2 Préparation des données (script Python)
 
-
-
-```
+Le script `tinyml/sisfall_3classes_edge_impulse.py` convertit SisFall en CSV lisibles par Edge Impulse.
 
 | Étape | Ce que fait le script | Pourquoi |
 |---|---|---|
@@ -203,7 +199,7 @@ Conformément à la consigne, nous n'utilisons **que des données réelles** : u
 | 7. Séparation **par sujet** | Sujets SA19–SA23 et SE12–SE15 → **test** ; les autres → entraînement | Le test est fait sur des **personnes jamais vues** : pas de triche |
 | 8. Export | Un CSV par fenêtre : `timestamp,accX,accY,accZ` ; nom = `classe.activité_sujet_essai.csv` | Edge Impulse lit l'étiquette dans le nom du fichier |
 
-**Répartition obtenue (environ 80/20) :**
+### 5.3 Répartition obtenue (environ 80/20)
 
 | Classe | Entraînement | Test |
 |---|---|---|
@@ -418,7 +414,7 @@ if (nFrames >= NSAMP) {                 // 100 échantillons = 2 s
 ```
 
 ### 9.4 Ce qu'affiche le Serial Monitor (115200 bauds)
-```
+```text
 [TINYML] classe=marche confiance=0.91 p_chute=0.02 vote=0/3 temps=12 ms
 [TINYML] classe=normal confiance=0.88 p_chute=0.05 vote=0/3 temps=12 ms
 [TINYML] classe=chute confiance=0.95 p_chute=0.95 vote=2/3 temps=12 ms
@@ -485,7 +481,7 @@ La page **« Test du modèle »** du dashboard calcule la qualité **avec le vra
 ### 11.1 Installation
 1. Menu ☰ → *Importer* → `node-red/onglets_tinyml_assistant.json` → *Importer*. Si Node-RED signale des nœuds existants : *Remplacer*.
 2. *Déployer*. Deux onglets apparaissent, **TinyML** et **Assistant**. L'onglet « Mini-projet Cardio » n'est pas modifié.
-3. Dashboard : `[http://172.18.32.39:1880/ui`](http://172.18.32.39:1880/ui) → menu ☰ → **Détection de chute**.
+3. Dashboard : http://172.18.32.39:1880/ui → menu ☰ → **Détection de chute**.
 
 ### 11.2 Organisation du flow (5 blocs commentés)
 
@@ -503,7 +499,7 @@ La page **« Test du modèle »** du dashboard calcule la qualité **avec le vra
 </p>
 
 ### 11.3 Logique de l'alarme de chute
-```
+```text
 Chute confirmée (vote 2/3 au-dessus du seuil)
    │  LED ON · popup · « CHUTE DÉTECTÉE ! Appuyez sur le bouton si tout va bien (30 s) »
    │  + l'assistant Vigi demande : « Est-ce que vous allez bien ? »
@@ -558,7 +554,7 @@ On ne relance pas d'alerte du même type pendant 15 min. Le **BPM élevé** n'es
 1. Vérifier que le Raspberry Pi a Internet : `curl -I https://api.mistral.ai/`.
 2. Nœud **« Préparer requête LLM »** : régler `url` et `model` en haut du code. N'importe quelle API compatible OpenAI (`/v1/chat/completions`) fonctionne.
 3. Nœud **« Appel LLM »** → *Authentification* → **Bearer** → coller la clé API → *Déployer*. La clé est stockée **chiffrée** par Node-RED et **n'apparaît pas dans le JSON exporté** : elle n'est jamais sur GitHub.
-4. **Sans Internet** : utiliser **Ollama** sur un PC du réseau (`url: [http://IP_DU_PC:11434/v1/chat/completions`](http://ip_du_pc:11434/v1/chat/completions), petit modèle par exemple `qwen2.5:3b`), ou désactiver le LLM avec l'interrupteur du dashboard.
+4. **Sans Internet** : utiliser **Ollama** sur un PC du réseau (`url: http://IP_DU_PC:11434/v1/chat/completions`, petit modèle par exemple `qwen2.5:3b`), ou désactiver le LLM avec l'interrupteur du dashboard.
 
 Le prompt système impose : réponse en français, vouvoiement, 1 à 2 phrases, **aucun diagnostic médical**, et ne **jamais** dire qu'un contact a été appelé (c'est le système qui le confirme lui-même).
 
@@ -624,6 +620,9 @@ Cela fait **remonter l'état du modèle au nœud de diagnostic**, une des pistes
 | Fausses alarmes ponctuelles | Une seule fenêtre au-dessus du seuil suffisait | **Vote 2/3** |
 | Repliement du spectre (aliasing) possible | Filtre du MPU6050 à 44 Hz pour un échantillonnage à 50 Hz | Filtre abaissé à ~21 Hz (registre `0x1A = 0x04`) |
 | Onglet importé invalide (« nœuds mal configurés ») | Fichier prévu pour Dashboard 2.0, alors que nous utilisons l'ancien dashboard | Version avec les nœuds `ui_*` de node-red-dashboard |
+| Installation de `edge-impulse-cli` en erreur (`node-gyp`, Visual Studio introuvable) | Node.js 26 (version « Current ») sans binaire précompilé pour `@serialport/bindings` | Installer Node.js **LTS** (20 ou 22) puis relancer `npm install -g edge-impulse-cli` |
+| Erreur « multiple files found in zip file top level » à l'installation de la bibliothèque | Le zip contenait plusieurs éléments à sa racine | Un seul dossier à la racine du zip, ou copie manuelle dans `Documents/Arduino/libraries/` |
+| `LIS3DHTR.h: No such file` en compilant `esp32_fusion` | Cet exemple est écrit pour un autre accéléromètre | Ne pas l'utiliser ; tester la bibliothèque avec `static_buffer` |
 | **À COMPLÉTER** | | |
 
 ---
