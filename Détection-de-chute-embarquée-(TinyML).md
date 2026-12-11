@@ -50,7 +50,7 @@ Les chutes sont la première cause d'accident chez les personnes âgées. Après
 
 | Classe | Mouvements | Rôle dans le système |
 |---|---|---|
-| `marche` | marcher, marcher vite, monter et descendre des escaliers  |
+| `marche` | marcher, marcher vite, monter et descendre des escaliers  | **controler l'objectif du marche du jour ** |
 | `normal` | s'asseoir, se lever, se coucher, se pencher, rester debout, petit saut | **Situation normale** |
 | `chute` | chutes en avant, en arrière, sur le côté, en s'asseyant, en se relevant… | **Classe critique** : alarme, LED, assistant |
 
