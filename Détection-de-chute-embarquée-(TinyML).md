@@ -12,7 +12,6 @@
 Dans la partie Infrastructure, nous avons construit un moniteur cardiaque connecté. Dans cette partie, nous ajoutons au **nœud principal** un accéléromètre et un **modèle d'intelligence artificielle embarqué (TinyML)**. Il reconnaît en temps réel, **directement sur l'ESP32**, ce que fait une personne âgée qui vit seule : **marcher**, une activité **normale** (s'asseoir, se lever, se pencher…) ou **tomber**.
 
 Quand une **chute** est détectée :
-- la LED du nœud de pilotage s'allume ;
 - une alarme apparaît sur le dashboard ;
 - l'assistant conversationnel **« Vigi »** demande à la personne si elle va bien.
 
