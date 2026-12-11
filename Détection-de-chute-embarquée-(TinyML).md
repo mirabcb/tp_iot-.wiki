@@ -101,6 +101,7 @@ flowchart LR
 
 Exemple de résultat d'inférence :
 ```json
+SPO2=-1% BPM=-1 Temp=23.1C
 [TINYML] classe=normal confiance=0.93 p_chute=0.00 vote=0/3 temps=7 ms
 [TINYML] classe=normal confiance=0.93 p_chute=0.00 vote=0/3 temps=7 ms
 [TINYML] classe=normal confiance=0.95 p_chute=0.00 vote=0/3 temps=7 ms
