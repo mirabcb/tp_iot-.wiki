@@ -430,9 +430,10 @@ if (nFrames >= NSAMP) {                 // 100 échantillons = 2 s
 On y voit la **classe prédite**, la **confiance** et le **temps d'inférence en ms**, comme le demande la consigne.
 
 <p align="center">
-  <!-- À COMPLÉTER : capture du Serial Monitor -->
-  <img src="LIEN_CAPTURE_SERIAL" alt="Serial Monitor du nœud principal" width="600">
+ <img width="712" height="522" alt="958207454_1210114631876606_4629478270630392632_n" src="https://github.com/user-attachments/assets/78a98968-0a13-45aa-bc1b-f52ad4fa3b29" />
 </p>
+
+
 
 ### 9.5 Réglage de l'orientation (indispensable)
 1. Mettre `#define MODE_CALIB 1` et téléverser.
