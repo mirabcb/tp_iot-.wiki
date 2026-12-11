@@ -16,9 +16,9 @@ Quand une **chute** est détectée :
 - une alarme apparaît sur le dashboard ;
 - l'assistant conversationnel **« Vigi »** demande à la personne si elle va bien.
 
-Le bouton du nœud de pilotage permet d'acquitter l'alarme. Sans réponse, les **contacts d'urgence sont prévenus automatiquement**. Le modèle sert aussi à **lutter contre la sédentarité** : le temps de marche est cumulé, et un rappel est envoyé si l'objectif de 30 minutes par jour n'est pas atteint.
+Le bouton du nœud de pilotage permet d'acquitter l'alarme. Sans réponse, les **contacts d'urgence sont prévenus automatiquement**. Le modèle sert aussi à **lutter contre la sédentarité** : le temps de marche est cumulé .
 
-Ce wiki explique **toutes les étapes, de A à Z**. Un autre élève ISIS doit pouvoir refaire le projet seul.
+Ce wiki explique **toutes les étapes, de A à Z**.
 
 ---
 
@@ -46,18 +46,14 @@ Ce wiki explique **toutes les étapes, de A à Z**. Un autre élève ISIS doit p
 
 ## 1. Cas d'usage et classes
 
-Les chutes sont la première cause d'accident chez les personnes âgées. Après une chute, la personne ne peut parfois **ni se relever, ni appeler à l'aide**. Notre système porté à la ceinture détecte la chute **sans action de la personne**, puis lui parle pour savoir si elle a besoin d'aide.
+Les chutes sont la première cause d'accident chez les personnes âgées. Après une chute, la personne ne peut parfois **ni se relever, ni appeler à l'aide**. Notre système  détecte la chute **sans action de la personne**, puis lui parle pour savoir si elle a besoin d'aide.
 
 | Classe | Mouvements | Rôle dans le système |
 |---|---|---|
-| `marche` | marcher, marcher vite, monter et descendre des escaliers | Suivi de l'**objectif quotidien de marche** (30 min) |
+| `marche` | marcher, marcher vite, monter et descendre des escaliers  |
 | `normal` | s'asseoir, se lever, se coucher, se pencher, rester debout, petit saut | **Situation normale** |
 | `chute` | chutes en avant, en arrière, sur le côté, en s'asseyant, en se relevant… | **Classe critique** : alarme, LED, assistant |
 
-**Pourquoi ces 3 classes ?**
-- La consigne demande au moins 3 classes, dont une situation normale.
-- Elles sont **toutes faciles à reproduire en direct** pendant la démonstration.
-- `marche` apporte une **fonction utile en plus de l'alarme** : lutter contre la sédentarité.
 
 ---
 
