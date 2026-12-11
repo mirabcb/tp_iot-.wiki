@@ -146,8 +146,6 @@ En plus des prérequis de la partie Infrastructure :
 | Qté | Composant | Référence |
 |---|---|---|
 | 1 | Accéléromètre et gyroscope 6 axes | **MPU6050** (module GY-521), I2C, adresse **0x68** |
-| 1 | Ceinture, ou pochette à fixer à la taille | maintient le capteur toujours dans la même orientation |
-| 1 | Coussin ou matelas | chutes en sécurité pendant la collecte et la démo |
 
 Le MPU6050 est branché **en parallèle du MAX30102**, sur le **même bus I2C n°1** du nœud principal. Les adresses sont différentes (0x57 et 0x68), donc ils ne se gênent pas.
 
@@ -158,18 +156,15 @@ Le MPU6050 est branché **en parallèle du MAX30102**, sur le **même bus I2C n�
 | SDA | **GPIO25** (même fil que le SDA du MAX30102) |
 | SCL | **GPIO26** (même fil que le SCL du MAX30102) |
 
-<p align="center">
-  <!-- À COMPLÉTER : photo ou schéma Wokwi / Cirkit Designer du câblage -->
-  <img src="LIEN_SCHEMA_CABLAGE_MPU" alt="Câblage du MPU6050" width="500">
-</p>
 
-**Orientation :** le capteur est porté à la ceinture. Debout, son axe **Y est vertical** et vaut environ −9,8 m/s², comme dans le jeu de données SisFall (section 9.5).
+
+
 
 ---
 
 ## 5. Les données
 
-Conformément à la consigne, nous n'utilisons **que des données réelles** : un jeu open source, complété par nos propres enregistrements.
+Conformément à la consigne, nous n'utilisons **que des données réelles** : un jeu open source.
 
 ### 5.1 Jeu de données open source : SisFall
 
@@ -179,7 +174,6 @@ Conformément à la consigne, nous n'utilisons **que des données réelles** : u
 | **Auteurs** | A. Sucerquia, J. D. López, J. F. Vargas-Bonilla (Universidad de Antioquia, Colombie) |
 | **Publication** | *Sensors* 2017, 17(1), 198, doi:[10.3390/s17010198](https://doi.org/10.3390/s17010198) |
 | **Licence** | CC BY 4.0 |
-| **Lien de téléchargement utilisé** | **À COMPLÉTER** (le site d'origine n'est plus en ligne : nous avons utilisé un miroir) |
 | **Contenu** | 38 sujets (23 jeunes de 19 à 30 ans, 15 personnes âgées de 60 à 75 ans) · 19 activités quotidiennes (D01 à D19) · 15 types de chutes (F01 à F15) · 4 505 enregistrements |
 | **Capteur** | Boîtier porté **à la taille** : accéléromètre ADXL345 (±16 g) à **200 Hz**, plus un gyroscope et un second accéléromètre |
 
@@ -190,32 +184,12 @@ Conformément à la consigne, nous n'utilisons **que des données réelles** : u
 | Type de signal | accélération 3 axes | accélération 3 axes |
 | Position | taille (ceinture) | ceinture |
 | Plage | ±16 g | ±16 g (registre `0x1C = 0x18`) |
-| Fréquence | 200 Hz | 50 Hz (on rééchantillonne SisFall à 50 Hz) |
+| Fréquence | 200 Hz | 50 Hz  |
 | Unité après conversion | m/s² | m/s² |
 
-### 5.2 Nos propres enregistrements
 
-> **À COMPLÉTER avec votre vrai protocole.** Modèle :
 
-| | |
-|---|---|
-| Qui a fait les mesures | **À COMPLÉTER** (ex. 2 membres du groupe, 1 troisième personne gardée **uniquement pour le test**) |
-| Position du capteur | MPU6050 fixé à la ceinture, à droite, axe Y vers le bas |
-| Fréquence | 50 Hz (`data_forwarder.ino`) |
-| Durée par classe | **À COMPLÉTER** (ex. 2 min de `marche`, 2 min de `normal`, 20 chutes) |
-| Protocole des chutes | Chutes volontaires **sur un matelas** (avant, arrière, côté), boîtier à la ceinture |
-| Découpage | Échantillons de 3 s enregistrés dans Edge Impulse (*Data acquisition*) |
 
-**Comment enregistrer** :
-1. Téléverser `data_forwarder.ino` sur le nœud principal. Il lit le MPU6050 exactement comme le programme final : ±16 g, filtre à 21 Hz, 50 Hz, mêmes axes.
-2. Fermer le Serial Monitor, puis lancer `edge-impulse-data-forwarder` dans un terminal. Choisir le projet et nommer les axes `accX,accY,accZ`.
-3. Dans Edge Impulse → *Data acquisition* : choisir le label, *Sample length* 3000 ms, puis *Start sampling*.
-
-### 5.3 Préparation des données (script Python)
-
-Le script `sisfall_3classes_edge_impulse.py` transforme les fichiers bruts de SisFall en fichiers prêts pour Edge Impulse :
-```bash
-python3 sisfall_3classes_edge_impulse.py SisFall_dataset sortie
 ```
 
 | Étape | Ce que fait le script | Pourquoi |
