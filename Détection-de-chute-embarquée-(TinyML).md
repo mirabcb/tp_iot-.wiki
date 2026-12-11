@@ -227,9 +227,10 @@ Le script `tinyml/sisfall_3classes_edge_impulse.py` convertit SisFall en CSV lis
 ## 6. La chaîne Edge Impulse
 
 <p align="center">
-  <!-- À COMPLÉTER : capture de Create impulse -->
-  <img src="LIEN_CAPTURE_IMPULSE" alt="Impulse" width="800">
+ <img width="1917" height="882" alt="958207573_2986360838391662_7226748832119280326_n" src="https://github.com/user-attachments/assets/be0bbb59-a26e-4522-8325-0bfb33523839" />
 </p>
+
+
 
 ### 6.1 Fenêtre (*Time series data*)
 
@@ -253,9 +254,12 @@ Le script `tinyml/sisfall_3classes_edge_impulse.py` convertit SisFall en CSV lis
 Pour chaque axe, le bloc calcule des **caractéristiques statistiques** (RMS, asymétrie, aplatissement…) et l'**énergie dans chaque bande de fréquence**. Pour une chute, on voit un **pic d'énergie très fort et bref** (l'impact). La marche montre une **énergie régulière vers 1 à 2 Hz** (le rythme des pas). Une activité normale a une **énergie faible**.
 
 <p align="center">
-  <!-- À COMPLÉTER : capture du Feature explorer -->
-  <img src="LIEN_CAPTURE_FEATURE_EXPLORER" alt="Feature explorer" width="700">
+ <img width="1917" height="910" alt="957150324_4435229156728873_8925680923856436252_n" src="https://github.com/user-attachments/assets/585b20ad-54aa-48c6-bcf3-69c654153c36" />
 </p>
+
+
+
+
 
 **Ce que montre le Feature explorer :** **À COMPLÉTER** (ex. « la classe `chute` forme un groupe bien séparé, alors que `marche` et `normal` se touchent pour les mouvements lents et les transitions »).
 
@@ -281,9 +285,10 @@ Lors du premier entraînement, Edge Impulse a affiché : *« Explicit validation
 ### 7.1 Validation (pendant l'entraînement)
 
 <p align="center">
-  <!-- À COMPLÉTER : capture Accuracy / Loss + matrice de confusion de validation -->
-  <img src="LIEN_CAPTURE_VALIDATION" alt="Résultats de validation" width="700">
+  <img width="747" height="580" alt="957153748_1730768095148372_3414404062238770193_n" src="https://github.com/user-attachments/assets/6cf1469f-3251-4362-a0ec-b11b8cdff3d3" />
 </p>
+
+
 
 | Accuracy | Loss |
 |---|---|
@@ -349,8 +354,8 @@ Tableau à remplir avec *Deployment* (latence, RAM, Flash) et *Model testing* (p
 | **int8** (choisi) | **À COMPLÉTER** | | | | |
 
 <p align="center">
-  <!-- À COMPLÉTER : capture du tableau « Model optimizations » de Deployment -->
-  <img src="LIEN_CAPTURE_OPTIMISATION" alt="Comparaison int8 / float32" width="700">
+  <img width="878" height="612" alt="957150446_1898685328242837_2921784761798217729_n" src="https://github.com/user-attachments/assets/29d073ac-e0f9-4214-9310-cb020fdbe752" />
+
 </p>
 
 **Notre choix : int8 avec l'EON Compiler.** **À COMPLÉTER** (ex. « la précision baisse de moins de 1 point, alors que la mémoire diminue »). L'EON Compiler génère du code C++ spécifique au modèle, au lieu d'un interpréteur, ce qui économise encore de la RAM et de la Flash.
