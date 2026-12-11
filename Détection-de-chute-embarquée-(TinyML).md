@@ -216,11 +216,13 @@ Le script `tinyml/sisfall_3classes_edge_impulse.py` convertit SisFall en CSV lis
 3. Même chose avec le dossier `testing`, en catégorie **Test**.
 
 <p align="center">
-  <!-- À COMPLÉTER : capture de Data acquisition (répartition des classes, 79/21) -->
-  <img src="LIEN_CAPTURE_DATA_ACQUISITION" alt="Data acquisition" width="700">
+ 
+  <img width="1917" height="877" alt="7830c3e2-b0ae-4b49-941e-53975347c80f" src="https://github.com/user-attachments/assets/ec101b46-725f-40b8-bc7f-e18f3acc4dd9" />
 </p>
 
 ---
+
+
 
 ## 6. La chaîne Edge Impulse
 
