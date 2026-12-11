@@ -112,10 +112,6 @@ SPO2=-1% BPM=-1 Temp=23.1C
 [TINYML] classe=normal confiance=0.98 p_chute=0.00 vote=0/3 temps=7 ms
 
 ```
-Exemple d'événement de chute :
-```json
-{"event":"chute","confiance":0.93,"votes":2}
-```
 Le JSON de `projet/principal/data` (partie Infrastructure) gagne 3 champs : `"mpu"` (accéléromètre présent), `"chute"` (chute en cours) et `"p_chute"`.
 
 ---
