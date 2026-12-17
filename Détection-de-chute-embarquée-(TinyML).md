@@ -3,6 +3,9 @@
 **Mini-projet Systèmes Embarqués Biomédicaux, ISIS 2026 · Partie TinyML**
 **Thématique choisie : maintien à domicile et autonomie**
 
+<p align="center">
+<img src="https://github.com/user-attachments/assets/5cba156f-9794-4252-ab8f-27e023e77b31" alt="Vue d'ensemble du projet" width="760" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
+</p>
 
 Dans la partie Infrastructure, nous avons construit un moniteur cardiaque connecté. Dans cette partie, nous ajoutons au **nœud principal** un accéléromètre et un **modèle d'intelligence artificielle embarqué (TinyML)**. Il reconnaît en temps réel, **directement sur l'ESP32**, ce que fait une personne âgée qui vit seule : **marcher**, une activité **normale** (s'asseoir, se lever, se pencher…) ou **tomber**.
 
@@ -15,10 +18,9 @@ Le bouton du nœud de pilotage permet d'acquitter l'alarme. Sans réponse, les *
 
 Ce wiki explique **toutes les étapes, de A à Z**.
 
-
-<p align="center">
-<img src="https://github.com/user-attachments/assets/5cba156f-9794-4252-ab8f-27e023e77b31" alt="Vue d'ensemble du projet" width="760" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
-</p>
+> 📸 **Photo à ajouter : photo du montage complet**
+> Prendre en photo toute la table : les 3 ESP32, le MPU6050, le MAX30102, la LED, le bouton, le Raspberry Pi.
+> ![Montage complet](URL_A_REMPLACER)
 
 ---
 
@@ -190,39 +192,16 @@ Pour chaque axe, le bloc calcule des **caractéristiques statistiques** et l'**�
 
 ## 7. Résultats et analyse des erreurs
 
-### 7.1 Validation (pendant l'entraînement)
+### 7.1 Validation (pendant l'entraînement) et Jeu de test
 
 <p align="center">
 <img src="https://github.com/user-attachments/assets/6cf1469f-3251-4362-a0ec-b11b8cdff3d3" alt="957153748_1730768095148372_3414404062238770193_n" width="747" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 </p>
 
-### 7.2 Jeu de test (personnes jamais vues)
 
-<p align="center">
-<!-- À COMPLÉTER : capture Model testing (matrice de confusion + métriques) -->
-<img src="LIEN_CAPTURE_TEST" alt="Matrice de confusion sur le jeu de test" width="700" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
-</p>
 
-**Matrice de confusion (%)** : **À COMPLÉTER**
 
-| Réel ↓ / Prédit → | marche | normal | chute |
-|---|---|---|---|
-| **marche** | | | |
-| **normal** | | | |
-| **chute** | | | |
-
-| Métrique | marche | normal | chute | Moyenne pondérée |
-|---|---|---|---|---|
-| Précision | | | | |
-| Rappel | | | | |
-| **F1** | | | | |
-
-**Rappel des définitions :**
-- **Précision** : parmi les fenêtres prédites « chute », combien en sont vraiment ? Une précision faible signifie des fausses alarmes.
-- **Rappel** : parmi les vraies chutes, combien ont été détectées ? Un rappel faible signifie des **chutes ratées**, l'erreur la plus grave pour nous.
-- **F1** = 2 × précision × rappel / (précision + rappel) : il résume les deux en un seul chiffre.
-
-### 7.3 Quelles classes se confondent, et pourquoi
+### 7.2 Quelles classes se confondent, et pourquoi
 
 > À compléter à partir de vos chiffres (filtre « incorrect » dans *Model testing*) : quels fichiers ou quels mouvements sont mal classés, et pourquoi.
 
