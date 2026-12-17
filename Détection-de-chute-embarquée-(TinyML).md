@@ -271,13 +271,10 @@ Pour chaque axe, le bloc calcule des **caractéristiques statistiques** et l'**�
 
 
 
-### 7.2 Quelles classes se confondent, et pourquoi
+### 7.2 Quelles classes se confondent
 
-> À compléter à partir de vos chiffres (filtre « incorrect » dans *Model testing*) : quels fichiers ou quels mouvements sont mal classés, et pourquoi.
 
-- **`normal` → `chute`** (fausses alarmes) : À COMPLÉTER (ex. activités où une forte décélération est suivie d'une immobilité, comme s'asseoir brusquement).
-- **`chute` → `normal`** (chutes ratées) : À COMPLÉTER (ex. chutes lentes ou amorties).
-- **`marche` ↔ `normal`** : À COMPLÉTER (ex. les transitions, comme se lever puis faire un pas).
+<img width="723" height="475" alt="unknown" src="https://github.com/user-attachments/assets/4e7c8232-9fc4-4905-91cc-021fef6aa438" />
 
 
 ## 8. Optimisation : int8 ou float32
