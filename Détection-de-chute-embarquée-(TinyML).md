@@ -381,8 +381,6 @@ La page **« Test du modèle »** du dashboard calcule la qualité **avec le vra
 3. Règle de décision d'un essai : « chute » si une chute a été **confirmée par le vote** pendant l'essai, sinon la **classe majoritaire** des fenêtres reçues.
 4. Le dashboard met à jour la **matrice de confusion**, la précision, le rappel et le **F1** de chaque classe.
 
-**Protocole :** À COMPLÉTER (nombre d'essais par classe, personne qui a réalisé les essais, qui n'a pas servi à l'entraînement).
-
 | Réel ↓ / Prédit → | marche | normal | chute | F1 |
 |---|---|---|---|---|
 | **marche** | | | | |
