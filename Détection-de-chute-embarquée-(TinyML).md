@@ -825,9 +825,10 @@ void loop() {
 }
 ```
 
-#### Résultat
 
-**Serial Monitor du nœud principal (115200 bauds)**
+
+
+### 9.4 Ce qu'affiche le Serial Monitor (115200 bauds)
 
 ```text
 [TINYML] classe=normal confiance=0.98 p_chute=0.00 vote=0/3 temps=7 ms
@@ -840,16 +841,6 @@ void loop() {
 [TINYML] classe=chute confiance=1.00 p_chute=1.00 vote=1/3 temps=7 ms
 [TINYML] classe=chute confiance=0.99 p_chute=0.99 vote=2/3 temps=7 ms
 SPO2=-1% BPM=-1 Temp=24.1C
-```
-
-
-### 9.4 Ce qu'affiche le Serial Monitor (115200 bauds)
-```text
-[TINYML] classe=marche confiance=0.91 p_chute=0.02 vote=0/3 temps=12 ms
-[TINYML] classe=normal confiance=0.88 p_chute=0.05 vote=0/3 temps=12 ms
-[TINYML] classe=chute confiance=0.95 p_chute=0.95 vote=2/3 temps=12 ms
->>> CHUTE DETECTEE (p=0.95, vote 2/3)
-```
 On y voit la **classe prédite**, la **confiance** et le **temps d'inférence en ms**, comme le demande la consigne.
 
 <p align="center">
