@@ -259,8 +259,6 @@ Pour chaque axe, le bloc calcule des **caractéristiques statistiques** et l'**�
 | Processeur | CPU |
 | Profile int8 model | coché |
 
-### 6.4 Piège rencontré
-Lors du premier entraînement, Edge Impulse a affiché : *« Explicit validation split is enabled, but this project has no validation samples »*. L'option **« Explicit validation set »** s'était activée. Solution : *Data acquisition* → *Advanced settings* → désactiver **Explicit validation set**, remettre *Validation set size* à 20 %, puis relancer l'entraînement.
 
 ---
 
