@@ -283,20 +283,13 @@ Edge Impulse propose deux versions du modèle :
 - **float32** : les poids sont des nombres à virgule sur 32 bits ;
 - **int8 (quantifié)** : les poids sont des entiers sur 8 bits, **environ 4 fois plus petits**.
 
-Tableau à remplir avec *Deployment* (latence, RAM, Flash) et *Model testing* (précision) :
 
-| Version | Précision (test) | F1 chute | Latence (Edge Impulse) | RAM | Flash |
-|---|---|---|---|---|---|
-| float32 | **À COMPLÉTER** | | | | |
-| **int8** (choisi) | **À COMPLÉTER** | | | | |
 
 <p align="center">
 <img src="https://github.com/user-attachments/assets/29d073ac-e0f9-4214-9310-cb020fdbe752" alt="957150446_1898685328242837_2921784761798217729_n" width="760" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 </p>
 
-**Notre choix : int8 avec l'EON Compiler.** À COMPLÉTER (écart de précision observé, et gain de mémoire). L'EON Compiler génère du code C++ spécifique au modèle, ce qui économise encore de la RAM et de la Flash.
-
-*Remarque :* les estimations de latence d'Edge Impulse sont calculées pour une cible de référence. La latence **réelle sur notre ESP32** est mesurée dans la section 10.
+**Notre choix : int8 avec l'EON Compiler.
 
 ---
 
