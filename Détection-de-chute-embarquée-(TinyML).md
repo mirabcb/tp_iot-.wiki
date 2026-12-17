@@ -1074,5 +1074,5 @@ Cela fait **remonter l'état du modèle au nœud de diagnostic**, une des pistes
 ---
 
 ## Équipe
-- À COMPLÉTER : noms complets des trois membres
+-Nour Hammadi, Amira ben cheikh belgacem, Oumayma Mhiri
 - Encadrants : A. Combes (Infrastructure) · M. Djemaa (TinyML)
