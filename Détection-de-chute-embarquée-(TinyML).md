@@ -1049,7 +1049,7 @@ Cela fait **remonter l'état du modèle au nœud de diagnostic**, une des pistes
 - ✅ **État du modèle remonté au nœud de diagnostic** (codes 11, 12, 13)
 - ✅ **Test sur des personnes jamais vues** (séparation par sujet) et **test sur la carte** avec matrice de confusion et F1
 - ✅ **Combinaison de capteurs** : BPM élevé signalé seulement au repos (TinyML + MAX30102)
-- ✅ **Suivi de l'objectif de marche** et rappels contre la sédentarité
+- ✅ **Suivi de l'objectif de marche** 
 - ✅ **Alarme sonore synchronisée** avec l'alerte chute
 - ✅ **Contacts modifiables** depuis le dashboard
 - ✅**Assistant conversationnel avec LLM** 
