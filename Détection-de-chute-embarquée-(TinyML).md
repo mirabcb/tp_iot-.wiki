@@ -163,8 +163,8 @@ Conformément à la consigne, nous n'utilisons **que des données réelles** : u
 | **Nom** | SisFall: A Fall and Movement Dataset |
 | **Auteurs** | A. Sucerquia, J. D. López, J. F. Vargas-Bonilla (Universidad de Antioquia, Colombie) |
 | **Publication** | *Sensors* 2017, 17(1), 198, doi:[10.3390/s17010198](https://doi.org/10.3390/s17010198) |
-| **Licence** | CC BY 4.0 |
-| **Lien de téléchargement** | À COMPLÉTER (lien utilisé par l'équipe) |
+| **Licence** | Apache 2.0 |
+| **Lien de téléchargement** | (https://www.kaggle.com/datasets/kushajm/sisfall-dataset-fall-detection) |
 | **Contenu** | 38 sujets (23 jeunes de 19 à 30 ans, 15 personnes âgées de 60 à 75 ans) · 19 activités quotidiennes (D01 à D19) · 15 types de chutes (F01 à F15) |
 | **Capteur** | Boîtier porté **à la taille** : accéléromètre ADXL345 (±16 g) à **200 Hz**, plus un gyroscope et un second accéléromètre |
 
