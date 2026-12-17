@@ -362,14 +362,7 @@ On y voit la **classe prédite**, la **confiance** et le **temps d'inférence en
 <img src="https://github.com/user-attachments/assets/78a98968-0a13-45aa-bc1b-f52ad4fa3b29" alt="958207454_1210114631876606_4629478270630392632_n" width="712" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 </p>
 
-### 9.5 Réglage de l'orientation (indispensable)
-1. Mettre `#define MODE_CALIB 1` et téléverser.
-2. Se tenir debout, capteur à la ceinture : le Serial Monitor affiche `ax, ay, az`.
-3. La valeur **≈ −9,8** doit être sur `ay`. Sinon, modifier les macros, par exemple :
-   ```cpp
-   #define MAP_Y(x,y,z)  (-z)   // si c'est z qui vaut +9,8 debout
-   ```
-4. Remettre `MODE_CALIB 0`. Mettre **les mêmes réglages** dans `data_forwarder.ino`.
+
 
 ---
 
