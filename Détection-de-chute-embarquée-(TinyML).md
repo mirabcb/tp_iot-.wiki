@@ -3,9 +3,6 @@
 **Mini-projet Systèmes Embarqués Biomédicaux, ISIS 2026 · Partie TinyML**
 **Thématique choisie : maintien à domicile et autonomie**
 
-<p align="center">
-<img src="https://github.com/user-attachments/assets/5cba156f-9794-4252-ab8f-27e023e77b31" alt="Vue d'ensemble du projet" width="760" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
-</p>
 
 Dans la partie Infrastructure, nous avons construit un moniteur cardiaque connecté. Dans cette partie, nous ajoutons au **nœud principal** un accéléromètre et un **modèle d'intelligence artificielle embarqué (TinyML)**. Il reconnaît en temps réel, **directement sur l'ESP32**, ce que fait une personne âgée qui vit seule : **marcher**, une activité **normale** (s'asseoir, se lever, se pencher…) ou **tomber**.
 
@@ -18,9 +15,10 @@ Le bouton du nœud de pilotage permet d'acquitter l'alarme. Sans réponse, les *
 
 Ce wiki explique **toutes les étapes, de A à Z**.
 
-> 📸 **Photo à ajouter : photo du montage complet**
-> Prendre en photo toute la table : les 3 ESP32, le MPU6050, le MAX30102, la LED, le bouton, le Raspberry Pi.
-> ![Montage complet](URL_A_REMPLACER)
+
+<p align="center">
+<img src="https://github.com/user-attachments/assets/5cba156f-9794-4252-ab8f-27e023e77b31" alt="Vue d'ensemble du projet" width="760" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
+</p>
 
 ---
 
