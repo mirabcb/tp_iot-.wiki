@@ -276,8 +276,9 @@ Pour chaque axe, le bloc calcule des **caract√©ristiques statistiques** et l'**√
 ### 7.2 Quelles classes se confondent
 
 
-<img width="723" height="475" alt="unknown" src="https://github.com/user-attachments/assets/4e7c8232-9fc4-4905-91cc-021fef6aa438" />
-
+<p align="center">
+<img src="https://github.com/user-attachments/assets/4e7c8232-9fc4-4905-91cc-021fef6aa438" alt="Matrice de confusion" width="420" />
+</p>
 
 ## 8. Optimisation : int8 ou float32
 
