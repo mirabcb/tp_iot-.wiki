@@ -308,45 +308,547 @@ Edge Impulse propose deux versions du modèle :
 
 ### 9.3 Le code, bloc par bloc
 
-Le nœud principal garde tout ce qui a été fait dans la partie Infrastructure (MAX30102, MQTT, Last Will, esclave I2C) et ajoute ces blocs :
+### 9.3 Code et résultat
 
-| Bloc | Rôle |
-|---|---|
-| `mpuInit()` / `mpuLire()` | Configure le MPU6050 par ses registres (réveil `0x6B`, ±16 g `0x1C`, filtre `0x1A`) et lit les 3 axes, convertis en m/s² |
-| `MAP_X/Y/Z` | Réoriente les axes pour retrouver l'orientation de SisFall (Y vertical) |
-| Boucle d'acquisition | Lit le capteur **toutes les 20 ms**, sans `delay()`, et range les valeurs dans un buffer de 100 × 3 |
-| `inferer()` | Lance le modèle, récupère la classe gagnante, sa confiance et la probabilité `chute`, applique le **vote**, puis publie en MQTT |
-| Fenêtre glissante | Après chaque inférence, on garde les 75 derniers échantillons, donc une nouvelle inférence toutes les **500 ms** |
-| `mesureCardiaque()` | Lecture du MAX30102 **après** l'inférence, pour ne pas perturber la cadence de 50 Hz |
-| `calculerCode()` | Code d'erreur envoyé au diagnostic, par ordre de priorité : chute (11) > WiFi (1) > capteur cardiaque (2/3) > MPU (12) > modèle (13) > température (4) |
+#### Code du nœud principal (esclave I2C 0x55)
 
-**L'inférence et le vote (extrait) :**
 ```cpp
-signal_t signal;
-ei_impulse_result_t result = { 0 };
-numpy::signal_from_buffer(buf, EI_CLASSIFIER_DSP_INPUT_FRAME_SIZE, &signal);
-run_classifier(&signal, &result, false);          // le calcul est fait SUR l'ESP32
+/*
+ * =====================================================================
+ *  NŒUD PRINCIPAL : ESP32 FireBeetle
+ *  Moniteur cardiaque + détection de chute (TinyML) · ISIS 2026
+ * =====================================================================
+ *  - Bus I2C n°1 (maître) GPIO25/26 : MAX30102 (0x57) + MPU6050 (0x68)
+ *  - Bus I2C n°0 (esclave 0x55) GPIO21/22 : réponse au nœud de diagnostic
+ *  - Modèle Edge Impulse "chute-mhd" : fenêtre 2 s à 50 Hz,
+ *    3 classes : marche / normal / chute (classe critique)
+ *  - Chute confirmée par un VOTE : 2 des 3 dernières fenêtres au-dessus du seuil
+ *  - Seuil réglable depuis le dashboard (topic projet/tinyml/seuil)
+ *  - MQTT : mesures cardiaques (JSON), résultat TinyML, événement chute
+ *  - Diagnostic I2C : code 11 chute, 12 accéléromètre, 13 modèle en échec
+ * =====================================================================
+ */
+#include <WiFi.h>
+#include <PubSubClient.h>
+#include "DFRobot_BloodOxygen_S.h"
+#include "Wire.h"
+#include <chute-mhd_inferencing.h>
 
-// classe gagnante + confiance + probabilité "chute"
-for (size_t i = 0; i < EI_CLASSIFIER_LABEL_COUNT; i++) {
-  if (result.classification[i].value > result.classification[best].value) best = i;
-  if (strcmp(result.classification[i].label, "chute") == 0) pChute = result.classification[i].value;
+// ================= RESEAU =================
+const char* ssid        = "iot";
+const char* password    = "iotisis;";
+const char* mqtt_server = "172.18.32.39";
+const char* MQTT_ID     = "ESP32_Principal_Cardio";
+
+#define T_DATA   "projet/principal/data"
+#define T_BPM    "projet/principal/bpm"
+#define T_SPO2   "projet/principal/spo2"
+#define T_CODE   "projet/principal/code"
+#define T_ONLINE "projet/principal/online"
+#define T_SEUIL  "projet/principal/seuil"
+#define T_TINYML "projet/tinyml/result"      // resultat de chaque inference
+#define T_CHUTE  "projet/principal/chute"    // evenement chute (apres vote)
+#define T_SEUIL_ML "projet/tinyml/seuil"     // seuil de confiance recu du dashboard
+
+// ================= I2C =================
+#define SENSOR_SDA   25     // bus 1 : MAX30102 + MPU6050
+#define SENSOR_SCL   26
+#define SLAVE_SDA    21     // bus 0 : liaison diagnostic
+#define SLAVE_SCL    22
+#define I2C_ADDRESS  0x57   // MAX30102
+#define MPU_ADDR     0x68   // MPU6050
+#define I2C_DEV_ADDR 0x55   // esclave diagnostic
+
+TwoWire I2C_2 = TwoWire(1);
+DFRobot_BloodOxygen_S_I2C MAX30102(&I2C_2, I2C_ADDRESS);
+
+WiFiClient espClient;
+PubSubClient client(espClient);
+
+// ================= CODES ERREUR =================
+#define ERR_NONE              0
+#define ERR_WIFI_LOST         1
+#define ERR_SENSOR_DISCONNECT 2
+#define ERR_SENSOR_READ       3
+#define ERR_TEMP_LIMIT        4
+#define ERR_CHUTE             11   // NOUVEAU : chute detectee (garde 10 s)
+#define ERR_MPU_DISCONNECT    12   // NOUVEAU : accelerometre non connecte
+#define ERR_MODELE            13   // NOUVEAU : inference TinyML en echec
+
+volatile uint8_t errorCode = ERR_SENSOR_DISCONNECT;
+bool capteurOK = false;
+bool initEchec = false;
+int  bpm = -1, spo2 = -1;
+float temp = 0;
+int  seuilBpm = 100;
+unsigned long tCheck = 0, tMesure = 0, tWifi = 0, tMqtt = 0, tCardio = 0;
+
+// ================= TINYML =================
+// Remappage des axes : debout, l'axe vertical doit valoir ~ -9.8 sur Y
+// (comme dans SisFall)
+#define MAP_X(x,y,z)  (x)
+#define MAP_Y(x,y,z)  (y)
+#define MAP_Z(x,y,z)  (z)
+#define MODE_CALIB 0   // 1 = affiche seulement les valeurs remappees
+
+#define AXES   EI_CLASSIFIER_RAW_SAMPLES_PER_FRAME      // 3
+#define NSAMP  EI_CLASSIFIER_RAW_SAMPLE_COUNT           // 100 (2 s a 50 Hz)
+#define HOP    (NSAMP / 4)      // nouvelle inference toutes les 500 ms (= stride d'entrainement)
+
+float seuilChute = 0.80f;      // probabilite "chute" minimale (modifiable via MQTT)
+#define VOTE_FENETRES 3         // on regarde les 3 dernieres fenetres (1,5 s)...
+#define VOTE_MIN      2         // ...il en faut 2 au-dessus du seuil
+#define CHUTE_HOLD_MS 10000     // code 11 garde 10 s (le diagnostic lit toutes les 2 s)
+#define CHUTE_COOLDOWN_MS 5000  // pas de second evenement pendant 5 s
+
+static float buf[EI_CLASSIFIER_DSP_INPUT_FRAME_SIZE];
+static int   nFrames = 0;
+unsigned long periodeUs;
+unsigned long prochainTop;
+bool mpuOK = false;
+bool modeleOK = true;           // false si run_classifier echoue (code 13)
+float pChute = 0;
+bool votes[VOTE_FENETRES] = { false };
+int  iVote = 0;
+unsigned long chuteJusqua = 0, derniereChute = 0;
+bool chuteActive = false;
+
+// ================= I2C ESCLAVE =================
+void onRequest() { Wire.write(errorCode); }
+void onReceive(int len) { while (Wire.available()) Wire.read(); }
+
+// ================= MPU6050 =================
+void mpuEcrire(uint8_t reg, uint8_t val) {
+  I2C_2.beginTransmission(MPU_ADDR);
+  I2C_2.write(reg);
+  I2C_2.write(val);
+  I2C_2.endTransmission();
 }
 
-// vote : 2 des 3 dernières fenêtres au-dessus du seuil
-votes[iVote] = (pChute >= seuilChute);
-iVote = (iVote + 1) % VOTE_FENETRES;
-// si nVotes >= 2 : publication sur projet/principal/chute + code 11 pour le diagnostic
+bool mpuInit() {
+  I2C_2.beginTransmission(MPU_ADDR);
+  if (I2C_2.endTransmission() != 0) return false;
+  mpuEcrire(0x6B, 0x00);   // sortie du mode veille
+  mpuEcrire(0x1C, 0x18);   // +-16 g (2048 LSB/g)
+  mpuEcrire(0x1A, 0x04);   // filtre passe-bas ~21 Hz (sous la limite de 25 Hz a 50 Hz)
+  return true;
+}
+
+bool mpuLire(float &ax, float &ay, float &az) {
+  I2C_2.beginTransmission(MPU_ADDR);
+  I2C_2.write(0x3B);
+  if (I2C_2.endTransmission(false) != 0) return false;
+  if (I2C_2.requestFrom((uint8_t)MPU_ADDR, (uint8_t)6) < 6) return false;
+
+  uint8_t xh = I2C_2.read(), xl = I2C_2.read();
+  uint8_t yh = I2C_2.read(), yl = I2C_2.read();
+  uint8_t zh = I2C_2.read(), zl = I2C_2.read();
+  int16_t rx = (int16_t)((xh << 8) | xl);
+  int16_t ry = (int16_t)((yh << 8) | yl);
+  int16_t rz = (int16_t)((zh << 8) | zl);
+
+  const float k = 9.81f / 2048.0f;          // en m/s2
+  float x = rx * k, y = ry * k, z = rz * k;
+  ax = MAP_X(x, y, z);
+  ay = MAP_Y(x, y, z);
+  az = MAP_Z(x, y, z);
+  return true;
+}
+
+// ================= CAPTEUR CARDIAQUE =================
+bool capteurPresent() {
+  I2C_2.beginTransmission(I2C_ADDRESS);
+  return I2C_2.endTransmission() == 0;
+}
+
+// ================= WIFI / MQTT =================
+void gererWifi() {
+  if (WiFi.status() != WL_CONNECTED && millis() - tWifi > 10000) {
+    tWifi = millis();
+    Serial.println("[WIFI] reconnexion...");
+    WiFi.disconnect();
+    WiFi.begin(ssid, password);
+  }
+}
+
+void callback(char* topic, byte* message, unsigned int length) {
+  String msg;
+  for (unsigned int i = 0; i < length; i++) msg += (char)message[i];
+  if (strcmp(topic, T_SEUIL) == 0) {
+    int s = msg.toInt();
+    if (s >= 40 && s <= 220) seuilBpm = s;
+  }
+  if (strcmp(topic, T_SEUIL_ML) == 0) {          // ex. "0.85"
+    float s = msg.toFloat();
+    if (s >= 0.5f && s <= 0.99f) {
+      seuilChute = s;
+      Serial.printf("[TINYML] nouveau seuil chute = %.2f\n", seuilChute);
+    }
+  }
+}
+
+void gererMqtt() {
+  if (WiFi.status() != WL_CONNECTED) return;
+  if (client.connected()) { client.loop(); return; }
+  if (millis() - tMqtt > 5000) {
+    tMqtt = millis();
+    Serial.print("[MQTT] connexion... ");
+    if (client.connect(MQTT_ID, T_ONLINE, 1, true, "offline")) {
+      Serial.println("OK");
+      client.publish(T_ONLINE, "online", true);
+      client.subscribe(T_SEUIL);
+      client.subscribe(T_SEUIL_ML);
+    } else {
+      Serial.printf("echec rc=%d\n", client.state());
+    }
+  }
+}
+
+// ================= CODE ERREUR (ordre = priorite) =================
+uint8_t calculerCode() {
+  if (chuteActive)                    return ERR_CHUTE;
+  if (WiFi.status() != WL_CONNECTED)  return ERR_WIFI_LOST;
+  if (!capteurOK && !initEchec)       return ERR_SENSOR_DISCONNECT;
+  if (!capteurOK && initEchec)        return ERR_SENSOR_READ;
+  if (!mpuOK)                         return ERR_MPU_DISCONNECT;
+  if (!modeleOK)                      return ERR_MODELE;
+  if (temp < 0 || temp > 50)          return ERR_TEMP_LIMIT;
+  if (bpm <= 0)                       return ERR_SENSOR_READ;
+  return ERR_NONE;
+}
+
+void publierMqtt() {
+  if (!client.connected()) return;
+  bool doigt = (bpm > 0 && spo2 > 0);
+  char json[256];
+  snprintf(json, sizeof(json),
+    "{\"bpm\":%d,\"spo2\":%d,\"temp\":%.1f,\"doigt\":%s,\"capteur\":%s,\"code\":%d,\"seuil\":%d,"
+    "\"mpu\":%s,\"chute\":%s,\"p_chute\":%.2f}",
+    bpm, spo2, temp, doigt ? "true" : "false", capteurOK ? "true" : "false",
+    errorCode, seuilBpm,
+    mpuOK ? "true" : "false", chuteActive ? "true" : "false", pChute);
+  client.publish(T_DATA, json);
+  client.publish(T_BPM,  String(bpm).c_str());
+  client.publish(T_SPO2, String(spo2).c_str());
+  client.publish(T_CODE, String(errorCode).c_str());
+}
+
+// ================= INFERENCE =================
+void inferer() {
+  signal_t signal;
+  ei_impulse_result_t result = { 0 };
+  if (numpy::signal_from_buffer(buf, EI_CLASSIFIER_DSP_INPUT_FRAME_SIZE, &signal) != 0 ||
+      run_classifier(&signal, &result, false) != EI_IMPULSE_OK) {
+    if (modeleOK) Serial.println("[TINYML] ERREUR d'inference");
+    modeleOK = false;                            // code 13 pour le diagnostic
+    return;
+  }
+  modeleOK = true;
+
+  // --- Classe gagnante + confiance, et probabilite de "chute"
+  size_t best = 0;
+  pChute = 0;
+  for (size_t i = 0; i < EI_CLASSIFIER_LABEL_COUNT; i++) {
+    if (result.classification[i].value > result.classification[best].value) best = i;
+    if (strcmp(result.classification[i].label, "chute") == 0) pChute = result.classification[i].value;
+  }
+  const char* classe = result.classification[best].label;
+  float confiance = result.classification[best].value;
+  int ms = result.timing.dsp + result.timing.classification;
+
+  // --- Vote : 2 des 3 dernieres fenetres au-dessus du seuil (moins de fausses alarmes)
+  votes[iVote] = (pChute >= seuilChute);
+  iVote = (iVote + 1) % VOTE_FENETRES;
+  int nVotes = 0;
+  for (int i = 0; i < VOTE_FENETRES; i++) nVotes += votes[i];
+
+  Serial.printf("[TINYML] classe=%s confiance=%.2f p_chute=%.2f vote=%d/%d temps=%d ms\n",
+                classe, confiance, pChute, nVotes, VOTE_FENETRES, ms);
+
+  unsigned long now = millis();
+  if (nVotes >= VOTE_MIN && (derniereChute == 0 || now - derniereChute > CHUTE_COOLDOWN_MS)) {
+    derniereChute = now;
+    chuteJusqua = now + CHUTE_HOLD_MS;
+    chuteActive = true;
+    errorCode = ERR_CHUTE;                       // le diagnostic le voit tout de suite
+    for (int i = 0; i < VOTE_FENETRES; i++) votes[i] = false;
+    Serial.printf(">>> CHUTE DETECTEE (p=%.2f, vote %d/%d)\n", pChute, nVotes, VOTE_FENETRES);
+    if (client.connected()) {
+      char ev[96];
+      snprintf(ev, sizeof(ev), "{\"event\":\"chute\",\"confiance\":%.2f,\"votes\":%d}", pChute, nVotes);
+      client.publish(T_CHUTE, ev);
+    }
+    publierMqtt();
+  }
+
+  // --- Publication JSON : {"classe":"marche","confiance":0.91,"probas":{...},...}
+  if (client.connected()) {
+    char json[300];
+    int n = snprintf(json, sizeof(json), "{\"classe\":\"%s\",\"confiance\":%.2f,\"probas\":{",
+                     classe, confiance);
+    for (size_t i = 0; i < EI_CLASSIFIER_LABEL_COUNT && n < (int)sizeof(json); i++) {
+      n += snprintf(json + n, sizeof(json) - n, "%s\"%s\":%.2f", i ? "," : "",
+                    result.classification[i].label, result.classification[i].value);
+    }
+    if (n < (int)sizeof(json)) {
+      snprintf(json + n, sizeof(json) - n,
+               "},\"p_chute\":%.2f,\"votes\":%d,\"chute\":%s,\"seuil\":%.2f,\"inference_ms\":%d}",
+               pChute, nVotes, chuteActive ? "true" : "false", seuilChute, ms);
+      client.publish(T_TINYML, json);
+    }
+  }
+}
+
+// ================= MESURE CARDIAQUE (hors fenetre critique) =================
+void mesureCardiaque() {
+  if (!capteurPresent()) {
+    if (capteurOK) Serial.println("CAPTEUR PERDU");
+    capteurOK = false;
+    initEchec = false;
+    bpm = -1;
+    spo2 = -1;
+  } else if (!capteurOK) {
+    if (MAX30102.begin()) {
+      MAX30102.sensorStartCollect();
+      capteurOK = true;
+      initEchec = false;
+      Serial.println("MAX30102 OK");
+    } else {
+      initEchec = true;
+    }
+  } else if (millis() - tMesure >= 4000) {
+    tMesure = millis();
+    MAX30102.getHeartbeatSPO2();
+    spo2 = MAX30102._sHeartbeatSPO2.SPO2;
+    bpm  = MAX30102._sHeartbeatSPO2.Heartbeat;
+    temp = MAX30102.getTemperature_C();
+    Serial.printf("SPO2=%d%% BPM=%d Temp=%.1fC\n", spo2, bpm, temp);
+  }
+
+  // Code erreur mis a jour a chaque passage, publie seulement s'il change
+  // ou apres une nouvelle mesure (toutes les 4 s)
+  static uint8_t dernierCode = 255;
+  static unsigned long tPub = 0;
+  errorCode = calculerCode();
+  if (errorCode != dernierCode || millis() - tPub >= 4000) {
+    if (errorCode != dernierCode) Serial.printf("Code erreur : %d\n", errorCode);
+    dernierCode = errorCode;
+    tPub = millis();
+    publierMqtt();
+  }
+}
+
+// ================= SETUP =================
+void setup() {
+  Serial.begin(115200);
+  delay(500);
+
+  // 1) Esclave I2C diagnostic (bus 0, GPIO21/22)
+  Wire.onReceive(onReceive);
+  Wire.onRequest(onRequest);
+  Wire.begin((uint8_t)I2C_DEV_ADDR, SLAVE_SDA, SLAVE_SCL, 100000);
+
+  // 2) Bus capteurs (GPIO25/26)
+  I2C_2.begin(SENSOR_SDA, SENSOR_SCL, 100000);
+  mpuOK = mpuInit();
+  Serial.println(mpuOK ? "MPU6050 OK" : "MPU6050 ABSENT");
+
+  periodeUs = (unsigned long)(EI_CLASSIFIER_INTERVAL_MS * 1000.0f);
+  Serial.printf("Fenetre=%d echantillons, periode=%lu us, classes=%d\n",
+                NSAMP, periodeUs, EI_CLASSIFIER_LABEL_COUNT);
+
+  // 3) WiFi + MQTT
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(ssid, password);
+  tWifi = millis();
+  client.setServer(mqtt_server, 1883);
+  client.setCallback(callback);
+  client.setSocketTimeout(3);
+  client.setBufferSize(512);
+
+  prochainTop = micros();
+}
+
+// ================= LOOP =================
+void loop() {
+  gererWifi();
+  gererMqtt();
+
+  // --- Fin de l'etat "chute" apres 10 s
+  if (chuteActive && (long)(millis() - chuteJusqua) >= 0) chuteActive = false;
+
+  // --- Acquisition accelerometre a cadence fixe (sans delay)
+  if ((long)(micros() - prochainTop) >= 0) {
+    prochainTop += periodeUs;
+    float ax, ay, az;
+    if (mpuOK) {
+      if (mpuLire(ax, ay, az)) {
+#if MODE_CALIB
+        Serial.printf("%.2f,%.2f,%.2f\n", ax, ay, az);
+#else
+        if (nFrames < NSAMP) {
+          buf[nFrames * AXES + 0] = ax;
+          buf[nFrames * AXES + 1] = ay;
+          buf[nFrames * AXES + 2] = az;
+          nFrames++;
+        }
+#endif
+      } else {
+        // Lecture impossible : capteur debranche -> code 12, fenetre videe
+        Serial.println("MPU6050 PERDU");
+        mpuOK = false;
+        nFrames = 0;
+      }
+    } else if (millis() - tCheck > 2000) {
+      tCheck = millis();
+      mpuOK = mpuInit();                          // reconnexion a chaud
+      if (mpuOK) Serial.println("MPU6050 reconnecte");
+    }
+  }
+
+#if !MODE_CALIB
+  // --- Fenetre pleine : inference, puis on garde 75 % (pas de 500 ms)
+  if (nFrames >= NSAMP) {
+    inferer();
+    int garde = NSAMP - HOP;
+    memmove(buf, buf + HOP * AXES, garde * AXES * sizeof(float));
+    nFrames = garde;
+
+    // Mesure cardiaque juste apres l'inference, une fois par seconde
+    if (millis() - tCardio >= 1000) {
+      tCardio = millis();
+      mesureCardiaque();
+    }
+    prochainTop = micros();     // resynchronisation de la cadence
+  }
+#endif
+
+  // --- Si le MPU est absent, la partie cardiaque continue quand meme
+  if ((!mpuOK || MODE_CALIB) && millis() - tCardio >= 1000) {
+    tCardio = millis();
+    mesureCardiaque();
+  }
+}
 ```
 
-**La fenêtre glissante (extrait) :**
+#### Code du nœud de diagnostic (maître I2C)
+
 ```cpp
-if (nFrames >= NSAMP) {                 // 100 échantillons = 2 s
-  inferer();
-  int garde = NSAMP - HOP;               // on garde 75 échantillons (1,5 s)
-  memmove(buf, buf + HOP * AXES, garde * AXES * sizeof(float));
-  nFrames = garde;                       // il ne manque plus que 25 échantillons (0,5 s)
+/*
+ * =====================================================================
+ *  NŒUD DE DIAGNOSTIC : ESP32 FireBeetle ("valise de diagnostic")
+ *  Moniteur cardiaque + détection de chute · Mini-projet ISIS 2026
+ * =====================================================================
+ *  Maître I2C : toutes les 2 s, demande 1 octet (code d'erreur) au
+ *  nœud principal (esclave 0x55) et affiche sa signification sur le
+ *  Serial Monitor (115200 bauds).
+ *  Câblage : GPIO21 (SDA) ↔ GPIO21 du principal
+ *            GPIO22 (SCL) ↔ GPIO22 du principal
+ *            GND          ↔ GND du principal
+ * =====================================================================
+ */
+#include "Wire.h"
+
+#define I2C_DEV_ADDR 0x55
+
+// =====================================
+// TABLE DES CODES ERREUR
+// =====================================
+#define ERR_NONE              0
+#define ERR_WIFI_LOST         1
+#define ERR_SENSOR_DISCONNECT 2
+#define ERR_SENSOR_READ       3
+#define ERR_TEMP_LIMIT        4
+#define ERR_LOW_VOLTAGE       5
+#define ERR_SERIAL_LOST       6
+#define ERR_LOW_MEMORY        7
+#define ERR_I2C               8
+#define ERR_WATCHDOG          9
+#define ERR_UNKNOWN           10
+#define ERR_CHUTE             11   // NOUVEAU : chute detectee
+#define ERR_MPU_DISCONNECT    12   // NOUVEAU : accelerometre non connecte
+#define ERR_MODELE            13   // NOUVEAU : inference TinyML en echec
+
+// =====================================
+// CORRESPONDANCE CODE / DESCRIPTION
+// =====================================
+const char* getErrorMessage(uint8_t code) {
+  switch (code) {
+    case ERR_NONE:              return "Aucune erreur";
+    case ERR_WIFI_LOST:         return "Perte du Wifi";
+    case ERR_SENSOR_DISCONNECT: return "Capteur non connecte";
+    case ERR_SENSOR_READ:       return "Erreur de lecture du capteur";
+    case ERR_TEMP_LIMIT:        return "Temperature hors limites";
+    case ERR_LOW_VOLTAGE:       return "Tension alimentation insuffisante";
+    case ERR_SERIAL_LOST:       return "Perte communication serie";
+    case ERR_LOW_MEMORY:        return "Memoire insuffisante";
+    case ERR_I2C:               return "Erreur communication I2C";
+    case ERR_WATCHDOG:          return "Watchdog declenche";
+    case ERR_UNKNOWN:           return "Erreur systeme inconnue";
+    case ERR_CHUTE:             return "ALERTE : chute detectee !";
+    case ERR_MPU_DISCONNECT:    return "Accelerometre (MPU6050) non connecte";
+    case ERR_MODELE:            return "Modele TinyML : inference en echec";
+    default:                    return "Code erreur non repertorie";
+  }
 }
+
+// =====================================
+// INITIALISATION
+// =====================================
+void setup() {
+  Serial.begin(115200);
+  Wire.begin();                       // SDA = GPIO21, SCL = GPIO22
+  Serial.println("ESP32 Master initialise");
+}
+
+// =====================================
+// BOUCLE PRINCIPALE
+// =====================================
+void loop() {
+  delay(2000);
+
+  // Demande d'un seul octet au Slave
+  uint8_t bytesReceived = Wire.requestFrom((uint8_t)I2C_DEV_ADDR, (uint8_t)1);
+
+  if (bytesReceived == 1 && Wire.available()) {
+    uint8_t receivedCode = Wire.read();
+
+    Serial.println("-----------------------------");
+    Serial.print("Code erreur : ");
+    Serial.println(receivedCode);
+    Serial.print("Description : ");
+    Serial.println(getErrorMessage(receivedCode));
+    Serial.println("-----------------------------");
+  } else {
+    Serial.println("Erreur : aucune reponse du Slave");
+  }
+}
+```
+
+#### Résultat
+
+**Serial Monitor du nœud principal (115200 bauds)**
+
+```text
+[TINYML] classe=normal confiance=0.98 p_chute=0.00 vote=0/3 temps=7 ms
+[TINYML] classe=normal confiance=1.00 p_chute=0.00 vote=0/3 temps=7 ms
+[TINYML] classe=normal confiance=0.75 p_chute=0.00 vote=0/3 temps=7 ms
+[TINYML] classe=normal confiance=0.99 p_chute=0.00 vote=0/3 temps=7 ms
+[TINYML] classe=chute confiance=0.99 p_chute=0.99 vote=1/3 temps=7 ms
+[TINYML] classe=chute confiance=1.00 p_chute=1.00 vote=2/3 temps=7 ms
+>>> CHUTE DETECTEE (p=1.00, vote 2/3)
+[TINYML] classe=chute confiance=1.00 p_chute=1.00 vote=1/3 temps=7 ms
+[TINYML] classe=chute confiance=0.99 p_chute=0.99 vote=2/3 temps=7 ms
+SPO2=-1% BPM=-1 Temp=24.1C
+```
+
+**Serial Monitor du nœud de diagnostic**
+
+```text
+-----------------------------
+Code erreur : 11
+Description : ALERTE : chute detectee !
+-----------------------------
 ```
 
 ### 9.4 Ce qu'affiche le Serial Monitor (115200 bauds)
