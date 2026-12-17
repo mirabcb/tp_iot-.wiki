@@ -473,7 +473,6 @@ On ne relance pas d'alerte du même type pendant 15 min. Le **BPM élevé** n'es
 2. Nœud **« Appel LLM »** → *Authentification* : **Jeton porteur (Bearer)** → coller la clé → *Done* → *Deploy*. La clé est stockée par Node-RED et **n'apparaît pas dans le fichier de flux** : elle n'est jamais sur GitHub.
 3. Activer « Utiliser le LLM » sur la page Assistant, puis tester « Je vais bien ». Le nœud « Lire réponse LLM » est **vert** en cas de succès, et **rouge** (« erreur LLM ») en cas d'échec : le panneau Debug indique alors le code HTTP.
 
-À COMPLÉTER : résultat de votre test (réponse obtenue, ou code d'erreur rencontré).
 
 Le prompt système impose : réponse en français, vouvoiement, 1 à 2 phrases, **aucun diagnostic médical**, et ne **jamais** dire qu'un contact a été appelé (c'est le système qui le confirme lui-même).
 
