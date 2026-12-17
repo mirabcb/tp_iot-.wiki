@@ -114,10 +114,9 @@ En plus des prérequis de la partie Infrastructure :
 |---|---|---|
 | Compte **Edge Impulse** (gratuit) | Entraîner le modèle | [studio.edgeimpulse.com](https://studio.edgeimpulse.com/) |
 | **Python 3 + numpy** | Préparer le jeu de données | `pip install numpy` |
-| **Node.js (version LTS) + Edge Impulse CLI** | Enregistrer nos propres données depuis l'ESP32 |
 | Bibliothèque Arduino exportée par Edge Impulse | Faire tourner le modèle sur l'ESP32 | générée à l'étape 9 |
-| *(optionnel)* Clé API **Groq** (gratuite) | Conversation naturelle de l'assistant | [console.groq.com](https://console.groq.com/) |
-| *(optionnel)* Application **ntfy** sur un téléphone | Recevoir les alertes | [ntfy.sh](https://ntfy.sh/) |
+| Clé API **Groq** (gratuite) | Conversation naturelle de l'assistant | [console.groq.com](https://console.groq.com/) |
+| Application **ntfy** sur un téléphone | Recevoir les alertes | [ntfy.sh](https://ntfy.sh/) |
 
 **Fichiers du dépôt utilisés dans cette partie :**
 
