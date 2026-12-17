@@ -152,6 +152,8 @@ L'entrée AD0 du module est reliée à GND (adresse 0x68). Le bus 0 (GPIO21/22, 
 ## 5. Les données
 
 Conformément à la consigne, nous n'utilisons **que des données réelles** : un jeu open source.
+<img width="1278" height="707" alt="donees" src="https://github.com/user-attachments/assets/c5703e09-619e-45fd-afcb-ddb3064430c9" />
+
 
 ### 5.1 Jeu de données open source : SisFall
 
