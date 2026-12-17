@@ -245,7 +245,6 @@ Pour chaque axe, le bloc calcule des **caractéristiques statistiques** et l'**�
 <img src="https://github.com/user-attachments/assets/585b20ad-54aa-48c6-bcf3-69c654153c36" alt="957150324_4435229156728873_8925680923856436252_n" width="760" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 </p>
 
-**Ce que montre le Feature explorer :** À COMPLÉTER (ex. « la classe `chute` forme un groupe bien séparé, alors que `marche` et `normal` se touchent pour les mouvements lents et les transitions »).
 
 ### 6.3 Classifieur (*Classification*)
 
