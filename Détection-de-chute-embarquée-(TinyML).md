@@ -4,7 +4,7 @@
 **Thématique choisie : maintien à domicile et autonomie**
 
 <p align="center">
-<img src="https://github.com/user-attachments/assets/5cba156f-9794-4252-ab8f-27e023e77b31" alt="fb563a9d-1415-4e14-949e-361123d6f162" width="760" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
+<img src="https://github.com/user-attachments/assets/5cba156f-9794-4252-ab8f-27e023e77b31" alt="Vue d'ensemble du projet" width="760" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 </p>
 
 Dans la partie Infrastructure, nous avons construit un moniteur cardiaque connecté. Dans cette partie, nous ajoutons au **nœud principal** un accéléromètre et un **modèle d'intelligence artificielle embarqué (TinyML)**. Il reconnaît en temps réel, **directement sur l'ESP32**, ce que fait une personne âgée qui vit seule : **marcher**, une activité **normale** (s'asseoir, se lever, se pencher…) ou **tomber**.
@@ -18,27 +18,14 @@ Le bouton du nœud de pilotage permet d'acquitter l'alarme. Sans réponse, les *
 
 Ce wiki explique **toutes les étapes, de A à Z**.
 
+> 📸 **Photo à ajouter : photo du montage complet**
+> Prendre en photo toute la table : les 3 ESP32, le MPU6050, le MAX30102, la LED, le bouton, le Raspberry Pi.
+> ![Montage complet](URL_A_REMPLACER)
+
 ---
 
 ## Sommaire
-1. [Cas d'usage et classes](#1-cas-dusage-et-classes)
-2. [Architecture mise à jour](#2-architecture-mise-à-jour)
-3. [Prérequis](#3-prérequis)
-4. [Matériel ajouté et câblage](#4-matériel-ajouté-et-câblage)
-5. [Les données](#5-les-données)
-6. [La chaîne Edge Impulse](#6-la-chaîne-edge-impulse)
-7. [Résultats et analyse des erreurs](#7-résultats-et-analyse-des-erreurs)
-8. [Optimisation : int8 ou float32](#8-optimisation--int8-ou-float32)
-9. [Déploiement sur l'ESP32](#9-déploiement-sur-lesp32)
-10. [Test sur la carte en conditions réelles](#10-test-sur-la-carte-en-conditions-réelles)
-11. [Intégration Node-RED : onglet TinyML](#11-intégration-node-red--onglet-tinyml)
-12. [Assistant conversationnel « Vigi »](#12-assistant-conversationnel--vigi-)
-13. [Nœud de diagnostic : nouveaux codes](#13-nœud-de-diagnostic--nouveaux-codes)
-14. [Démonstration et tests](#14-démonstration-et-tests)
-15. [Difficultés rencontrées et solutions](#15-difficultés-rencontrées-et-solutions)
-16. [Limites du système](#16-limites-du-système)
-17. [Améliorations et perspectives](#17-améliorations-et-perspectives)
-18. [Références](#18-références)
+(inchangé : liste des 18 parties)
 
 ---
 
@@ -52,155 +39,92 @@ Les chutes sont la première cause d'accident chez les personnes âgées. Après
 | `normal` | s'asseoir, se lever, se coucher, se pencher, rester debout, petit saut | **Situation normale** |
 | `chute` | chutes en avant, en arrière, sur le côté, en s'asseyant, en se relevant… | **Classe critique** : alarme, LED, assistant |
 
+> 📸 **Photos à ajouter : les 3 classes en situation**
+> 3 petites photos côte à côte : quelqu'un qui marche, quelqu'un assis, quelqu'un qui simule une chute sur un matelas.
+> ![Les 3 classes](URL_A_REMPLACER)
+
 ---
 
 ## 2. Architecture mise à jour
 
-```mermaid
-flowchart LR
-  MPU["MPU6050<br/>accéléromètre 50 Hz"] -->|"I2C bus 1 (GPIO25/26)"| P
-  MAX["MAX30102<br/>BPM, SpO2"] -->|"I2C bus 1 (GPIO25/26)"| P
-  subgraph P["ESP32 nœud principal"]
-    direction TB
-    F["Fenêtre glissante 2 s"] --> S["Spectral Analysis"] --> NN["Réseau de neurones int8<br/>marche / normal / chute"] --> V["Vote 2 fenêtres sur 3"]
-  end
-  P -->|"I2C bus 0 : code d'erreur 0-13"| D["ESP32 diagnostic<br/>Serial Monitor"]
-  P -->|"MQTT projet/tinyml/result<br/>projet/principal/chute"| B[("Mosquitto<br/>Raspberry Pi")]
-  B --> NR["Node-RED<br/>onglets TinyML + Assistant"]
-  NR -->|"projet/tinyml/seuil"| B
-  NR -->|"esp32/output"| B
-  B -->|"esp32/output"| L["ESP32 pilotage<br/>LED + bouton"]
-  L -->|"esp32/button1"| B
-  NR <-->|"HTTPS"| LLM["LLM<br/>(Groq, API compatible OpenAI)"]
-  NR -->|"ntfy"| T["Téléphone des contacts"]
-```
+(garder le schéma Mermaid d'origine)
 
-**Ce qui change par rapport à la partie Infrastructure :**
-- **Nœud principal** : un **MPU6050** sur le bus capteurs, et le **modèle TinyML** qui tourne sur la carte toutes les 500 ms.
-- **Node-RED** : deux **nouveaux onglets**, « TinyML » et « Assistant ». Les onglets de la partie Infrastructure ne sont pas modifiés.
-- **Nœud de diagnostic** : 3 nouveaux codes (11, 12 et 13).
-- **Nœud de pilotage** : aucun changement matériel. Sa LED et son bouton servent aussi à l'alarme de chute.
+> 📸 **Photo à ajouter : capture du schéma rendu**
+> Capture d'écran du schéma une fois affiché sur GitHub, au cas où Mermaid ne s'afficherait pas chez le lecteur.
+> ![Architecture](URL_A_REMPLACER)
 
 ### Nouveaux topics MQTT
+(garder le tableau et les exemples d'origine)
 
-| Topic | Émetteur → récepteur | Contenu |
-|---|---|---|
-| `projet/tinyml/result` | Principal → Node-RED | Résultat de **chaque inférence** (toutes les 500 ms) |
-| `projet/principal/chute` | Principal → Node-RED | Événement « chute confirmée » (après le vote) |
-| `projet/tinyml/seuil` | Node-RED → Principal | Seuil de confiance « chute » réglé sur le dashboard (0,50 à 0,99) |
-
-Exemple de sortie du Serial Monitor (une ligne par inférence) :
-```text
-SPO2=-1% BPM=-1 Temp=23.1C
-[TINYML] classe=normal confiance=0.93 p_chute=0.00 vote=0/3 temps=7 ms
-[TINYML] classe=normal confiance=0.95 p_chute=0.00 vote=0/3 temps=7 ms
-[TINYML] classe=normal confiance=0.96 p_chute=0.00 vote=0/3 temps=7 ms
-```
-
-Exemple de message JSON publié sur `projet/tinyml/result` :
-```json
-{"classe":"normal","confiance":0.95,"inference_ms":7}
-```
-
-Le JSON de `projet/principal/data` (partie Infrastructure) gagne 3 champs : `"mpu"` (accéléromètre présent), `"chute"` (chute en cours) et `"p_chute"`.
+> 📸 **Photos à ajouter : preuve que ça marche**
+> 1. Capture du **Serial Monitor** avec les lignes `[TINYML] classe=...`.
+> 2. Capture de **MQTT Explorer** (ou `mosquitto_sub`) montrant `projet/tinyml/result`.
+> ![Serial Monitor TinyML](URL_A_REMPLACER)
+> ![Messages MQTT](URL_A_REMPLACER)
 
 ---
 
 ## 3. Prérequis
+(garder les 2 tableaux d'origine)
 
-En plus des prérequis de la partie Infrastructure :
-
-| Outil | Pour quoi faire | Lien |
-|---|---|---|
-| Compte **Edge Impulse** (gratuit) | Entraîner le modèle | [studio.edgeimpulse.com](https://studio.edgeimpulse.com/) |
-| **Python 3 + numpy** | Préparer le jeu de données | `pip install numpy` |
-| Bibliothèque Arduino exportée par Edge Impulse | Faire tourner le modèle sur l'ESP32 | générée à l'étape 9 |
-| Clé API **Groq** (gratuite) | Conversation naturelle de l'assistant | [console.groq.com](https://console.groq.com/) |
-| Application **ntfy** sur un téléphone | Recevoir les alertes | [ntfy.sh](https://ntfy.sh/) |
-
-**Fichiers du dépôt utilisés dans cette partie :**
-
-| Fichier | Rôle |
-|---|---|
-| `tinyml/sisfall_3classes_edge_impulse.py` | Convertit SisFall en CSV pour Edge Impulse (3 classes) |
-| `esp32/noeud_principal/noeud_principal.ino` | Nœud principal : cardio + TinyML + MQTT + esclave I2C |
-| `esp32/noeud_diagnostic/noeud_diagnostic.ino` | Diagnostic avec les codes 11, 12 et 13 |
-| `esp32/data_forwarder/data_forwarder.ino` | Envoie l'accélération à Edge Impulse pour la collecte |
-| `node-red/flows.json` | Flux Node-RED complet, avec les onglets TinyML et Assistant |
+> 📸 **Photos à ajouter**
+> 1. Capture de la page de création de compte **Edge Impulse**.
+> 2. Capture de la page **Groq** où l'on crée la clé API (**masquer la clé** !).
+> 3. Capture de l'app **ntfy** sur le téléphone, avec le topic créé.
+> ![Compte Edge Impulse](URL_A_REMPLACER)
+> ![Clé API Groq (masquée)](URL_A_REMPLACER)
+> ![Application ntfy](URL_A_REMPLACER)
 
 ---
 
 ## 4. Matériel ajouté et câblage
+(garder le tableau du matériel et celui du câblage)
 
-| Qté | Composant | Référence |
-|---|---|---|
-| 1 | Accéléromètre et gyroscope 6 axes | **MPU6050** (module GY-521), I2C, adresse **0x68** |
+> 📸 **Photos à ajouter : câblage**
+> 1. **Photo du MPU6050** seul, avec les broches VCC, GND, SDA, SCL bien visibles.
+> 2. **Photo du câblage réel** sur la breadboard, en gros plan, avec les fils SDA (GPIO25) et SCL (GPIO26) partagés avec le MAX30102.
+> 3. **Schéma de câblage** fait avec Fritzing ou Wokwi, avec les couleurs des fils.
+> ![MPU6050](URL_A_REMPLACER)
+> ![Câblage réel](URL_A_REMPLACER)
+> ![Schéma de câblage](URL_A_REMPLACER)
 
-Le MPU6050 est branché **en parallèle du MAX30102**, sur le **même bus I2C n°1** du nœud principal. Les adresses sont différentes (0x57 et 0x68), donc ils ne se gênent pas.
-
-| MPU6050 (GY-521) | ESP32 principal |
-|---|---|
-| VCC | 3V3 |
-| GND | GND |
-| SDA | **GPIO25** (même fil que le SDA du MAX30102) |
-| SCL | **GPIO26** (même fil que le SCL du MAX30102) |
-
-L'entrée AD0 du module est reliée à GND (adresse 0x68). Le bus 0 (GPIO21/22, diagnostic) n'est pas modifié.
+> 💡 Astuce : écrivez sur la photo avec des flèches (PowerPoint ou Paint) « SDA → GPIO25 », etc.
 
 ---
 
 ## 5. Les données
 
-Conformément à la consigne, nous n'utilisons **que des données réelles** : un jeu open source.
-
 ### 5.1 Jeu de données open source : SisFall
+(garder le tableau de présentation)
 
 | | |
 |---|---|
-| **Nom** | SisFall: A Fall and Movement Dataset |
-| **Auteurs** | A. Sucerquia, J. D. López, J. F. Vargas-Bonilla (Universidad de Antioquia, Colombie) |
-| **Publication** | *Sensors* 2017, 17(1), 198, doi:[10.3390/s17010198](https://doi.org/10.3390/s17010198) |
-| **Licence** | CC BY 4.0 |
-| **Lien de téléchargement** | À COMPLÉTER (lien utilisé par l'équipe) |
-| **Contenu** | 38 sujets (23 jeunes de 19 à 30 ans, 15 personnes âgées de 60 à 75 ans) · 19 activités quotidiennes (D01 à D19) · 15 types de chutes (F01 à F15) |
-| **Capteur** | Boîtier porté **à la taille** : accéléromètre ADXL345 (±16 g) à **200 Hz**, plus un gyroscope et un second accéléromètre |
+| **Lien de téléchargement** | http://sistemic.udea.edu.co/en/research/projects/english-falls/ *(vérifiez que c'est bien le lien que vous avez utilisé)* |
 
-**Pourquoi ce jeu correspond à notre capteur** (point demandé par la consigne) :
-
-| | SisFall | Notre système |
-|---|---|---|
-| Type de signal | accélération 3 axes | accélération 3 axes |
-| Position | taille (ceinture) | ceinture |
-| Plage | ±16 g | ±16 g (registre `0x1C = 0x18`) |
-| Fréquence | 200 Hz | 50 Hz (après rééchantillonnage) |
-| Unité après conversion | m/s² | m/s² |
+> 📸 **Photo à ajouter : le jeu de données**
+> 1. Capture de la **page de téléchargement** SisFall.
+> 2. Capture de l'**explorateur de fichiers** avec les dossiers SA01, SA02, SE01…
+> ![Page SisFall](URL_A_REMPLACER)
+> ![Dossiers SisFall](URL_A_REMPLACER)
 
 ### 5.2 Préparation des données (script Python)
+(garder le tableau des 8 étapes)
 
-Le script `tinyml/sisfall_3classes_edge_impulse.py` convertit SisFall en CSV lisibles par Edge Impulse.
-
-| Étape | Ce que fait le script | Pourquoi |
-|---|---|---|
-| 1. Lecture | Garde les 3 colonnes de l'ADXL345 | C'est l'accéléromètre le plus proche du nôtre |
-| 2. Conversion | `g = (2 × 16 / 2¹³) × valeur brute`, puis × 9,80665 → m/s² | Formule du `Readme.txt` de SisFall ; même unité que notre ESP32 |
-| 3. Rééchantillonnage | 200 Hz → 50 Hz, par la **moyenne** de 4 échantillons | Même fréquence que notre MPU6050 ; la moyenne filtre aussi le bruit |
-| 4. Étiquetage | D01–D06 → `marche` ; D07–D17 et D19 → `normal` ; F01–F15 → `chute` ; D18 (trébucher) **exclu** | D18 n'est ni une vraie chute ni une activité normale |
-| 5. Fenêtres de 3 s | **Chute** : une fenêtre **centrée sur l'impact** (le pic de la norme de l'accélération). **Marche/normal** : fenêtres de 3 s sans recouvrement | Une chute ne dure qu'une seconde : il faut l'impact au milieu |
-| 6. Équilibrage | Autant de fenêtres `marche` et `normal` que de chutes, réparties entre les types d'activité | Évite qu'une classe domine l'apprentissage |
-| 7. Séparation **par sujet** | Sujets SA19–SA23 et SE12–SE15 → **test** ; les autres → entraînement | Le test est fait sur des **personnes jamais vues** |
-| 8. Export | Un CSV par fenêtre : `timestamp,accX,accY,accZ` ; nom = `classe.activité_sujet_essai.csv` | Edge Impulse lit l'étiquette dans le nom du fichier |
+> 📸 **Photos à ajouter**
+> 1. Capture du **code** `sisfall_3classes_edge_impulse.py` (les parties importantes : conversion, rééchantillonnage, fenêtre centrée sur l'impact).
+> 2. Capture du **terminal** pendant l'exécution du script, avec le message final.
+> 3. Capture du **dossier de sortie** avec les CSV (`chute.F01_SA01_R01.csv`…).
+> 4. **Graphique** (matplotlib) d'une fenêtre de chute, avec le pic au milieu, et d'une fenêtre de marche pour comparer.
+> ![Code Python](URL_A_REMPLACER)
+> ![Exécution du script](URL_A_REMPLACER)
+> ![Fichiers CSV générés](URL_A_REMPLACER)
+> ![Signal chute vs marche](URL_A_REMPLACER)
 
 ### 5.3 Répartition obtenue (environ 80/20)
-
-| Classe | Entraînement | Test |
-|---|---|---|
-| marche | 1 422 | 372 |
-| normal | 1 416 | 372 |
-| chute | 1 425 | 373 |
-| **Total** | **4 263 (79 %)** | **1 117 (21 %)** |
+(garder le tableau)
 
 <p align="center">
-<img src="https://github.com/user-attachments/assets/d41f9d4b-7694-4941-ab65-3b3cb7bc7faa" alt="4777797d-7c01-497f-9c2e-7a171522e2b1" width="376" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
+<img src="https://github.com/user-attachments/assets/d41f9d4b-7694-4941-ab65-3b3cb7bc7faa" alt="Répartition des données" width="376" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 </p>
 
 ### 5.4 Import dans Edge Impulse
@@ -208,8 +132,13 @@ Le script `tinyml/sisfall_3classes_edge_impulse.py` convertit SisFall en CSV lis
 2. *Select a folder* → dossier `training` → catégorie **Training** → *Infer label from filename* → *Upload*.
 3. Même chose avec le dossier `testing`, en catégorie **Test**.
 
+> 📸 **Photos à ajouter : une capture par étape**
+> ![Étape 1 : Upload data](URL_A_REMPLACER)
+> ![Étape 2 : choix du dossier training](URL_A_REMPLACER)
+> ![Étape 3 : dossier testing](URL_A_REMPLACER)
+
 <p align="center">
-<img src="https://github.com/user-attachments/assets/ec101b46-725f-40b8-bc7f-e18f3acc4dd9" alt="7830c3e2-b0ae-4b49-941e-53975347c80f" width="760" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
+<img src="https://github.com/user-attachments/assets/ec101b46-725f-40b8-bc7f-e18f3acc4dd9" alt="Données importées dans Edge Impulse" width="760" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 </p>
 
 ---
