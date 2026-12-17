@@ -280,15 +280,6 @@ Pour chaque axe, le bloc calcule des **caractéristiques statistiques** et l'**�
 - **`chute` → `normal`** (chutes ratées) : À COMPLÉTER (ex. chutes lentes ou amorties).
 - **`marche` ↔ `normal`** : À COMPLÉTER (ex. les transitions, comme se lever puis faire un pas).
 
-### 7.4 Améliorations essayées
-
-| Version | Changement | Résultat |
-|---|---|---|
-| Modèle de base | 3 classes (`marche` / `normal` / `chute`), séparation par sujet | À COMPLÉTER (précision et F1 de la chute) |
-| + vote | Chute confirmée seulement si **2 fenêtres sur les 3 dernières** dépassent le seuil (sur l'ESP32) | Moins de fausses alarmes dues à une seule fenêtre isolée (à mesurer, voir section 10) |
-| + seuil réglable | Seuil de confiance réglable depuis le dashboard (0,80 par défaut) | Permet de choisir le compromis entre chutes ratées et fausses alarmes |
-
----
 
 ## 8. Optimisation : int8 ou float32
 
