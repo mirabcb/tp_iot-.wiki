@@ -4,7 +4,7 @@
 **Thématique choisie : maintien à domicile et autonomie**
 
 <p align="center">
-<img src="https://github.com/user-attachments/assets/5cba156f-9794-4252-ab8f-27e023e77b31" alt="fb563a9d-1415-4e14-949e-361123d6f162" width="760" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
+<img src="https://github.com/user-attachments/assets/5cba156f-9794-4252-ab8f-27e023e77b31" alt="Architecture du projet" width="520" />
 </p>
 
 Dans la partie Infrastructure, nous avons construit un moniteur cardiaque connecté. Dans cette partie, nous ajoutons au **nœud principal** un accéléromètre et un **modèle d'intelligence artificielle embarqué (TinyML)**. Il reconnaît en temps réel, **directement sur l'ESP32**, ce que fait une personne âgée qui vit seule : **marcher**, une activité **normale** (s'asseoir, se lever, se pencher…) ou **tomber**.
@@ -919,7 +919,9 @@ Chute confirmée (vote 2/3 au-dessus du seuil)
 ### 11.4 Objectif de marche (lutte contre la sédentarité)
 - Chaque résultat `marche` ajoute le temps écoulé depuis le résultat précédent (environ 0,5 s). Le compteur repart à 0 à minuit.
 - **Objectif** de 30 min par jour, réglable de 10 à 60 min.
-
+- **1er rappel** à 13 h : si l'objectif n'est pas atteint, une popup s'affiche et **Vigi le dit à voix haute**. **2e rappel** à 17 h.
+- **Félicitations** dès que l'objectif est atteint.
+- Il n'y a pas de rappel automatique dans l'heure qui suit un redémarrage de Node-RED. Le bouton « Tester le rappel » sert à la démonstration.
 
 ---
 
