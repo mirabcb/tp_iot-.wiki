@@ -919,9 +919,7 @@ Chute confirmée (vote 2/3 au-dessus du seuil)
 ### 11.4 Objectif de marche (lutte contre la sédentarité)
 - Chaque résultat `marche` ajoute le temps écoulé depuis le résultat précédent (environ 0,5 s). Le compteur repart à 0 à minuit.
 - **Objectif** de 30 min par jour, réglable de 10 à 60 min.
-- **1er rappel** à 13 h : si l'objectif n'est pas atteint, une popup s'affiche et **Vigi le dit à voix haute**. **2e rappel** à 17 h.
-- **Félicitations** dès que l'objectif est atteint.
-- Il n'y a pas de rappel automatique dans l'heure qui suit un redémarrage de Node-RED. Le bouton « Tester le rappel » sert à la démonstration.
+
 
 ---
 
