@@ -306,7 +306,7 @@ Edge Impulse propose deux versions du modèle :
 3. Dans `noeud_principal.ino`, la ligne `#include` doit correspondre au nom de la bibliothèque.
 4. Compiler. La première compilation est longue.
 
-### 9.3 Le code, bloc par bloc
+
 
 ### 9.3 Code et résultat
 
@@ -842,14 +842,6 @@ void loop() {
 SPO2=-1% BPM=-1 Temp=24.1C
 ```
 
-**Serial Monitor du nœud de diagnostic**
-
-```text
------------------------------
-Code erreur : 11
-Description : ALERTE : chute detectee !
------------------------------
-```
 
 ### 9.4 Ce qu'affiche le Serial Monitor (115200 bauds)
 ```text
