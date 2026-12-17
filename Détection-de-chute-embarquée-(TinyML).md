@@ -269,10 +269,6 @@ Pour chaque axe, le bloc calcule des **caractéristiques statistiques** et l'**�
 <img src="https://github.com/user-attachments/assets/6cf1469f-3251-4362-a0ec-b11b8cdff3d3" alt="957153748_1730768095148372_3414404062238770193_n" width="747" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 </p>
 
-| Accuracy | Loss |
-|---|---|
-| **À COMPLÉTER** | **À COMPLÉTER** |
-
 ### 7.2 Jeu de test (personnes jamais vues)
 
 <p align="center">
