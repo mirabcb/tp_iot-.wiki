@@ -1051,7 +1051,7 @@ Cela fait **remonter l'état du modèle au nœud de diagnostic**, une des pistes
 - ✅ **Suivi de l'objectif de marche** et rappels contre la sédentarité
 - ✅ **Alarme sonore synchronisée** avec l'alerte chute
 - ✅ **Contacts modifiables** depuis le dashboard
-- ✅**Assistant conversationnel avec LLM** : à cocher une fois le test réussi
+- ✅**Assistant conversationnel avec LLM** 
 
 **Pistes :**
 - Bloc **Anomaly detection (K-means)** d'Edge Impulse, pour repérer les mouvements jamais vus à l'entraînement
