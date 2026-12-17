@@ -379,15 +379,7 @@ La page **« Test du modèle »** du dashboard calcule la qualité **avec le vra
 <img src="https://github.com/user-attachments/assets/2f74411c-645b-4661-8bd3-23c2dc6d9ca4" alt="Capture d'écran de la page Test du modèle" width="760" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 </p>
 
-**Performances mesurées sur la carte :**
 
-| | Valeur |
-|---|---|
-| Temps d'inférence (Serial Monitor) | **À COMPLÉTER** ms |
-| Flash utilisée (compilation Arduino) | **À COMPLÉTER** octets (… %) |
-| RAM utilisée (variables globales) | **À COMPLÉTER** octets (… %) |
-
-**Comparaison avec Edge Impulse :** À COMPLÉTER. Expliquez les écarts : personne différente, capteur MPU6050 au lieu de l'ADXL345, orientation pas exactement identique.
 
 ---
 
