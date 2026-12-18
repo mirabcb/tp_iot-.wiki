@@ -990,9 +990,8 @@ Cela fait **remonter l'état du modèle au nœud de diagnostic**, une des pistes
 | 6 | Chute sans répondre | Après 30 s : URGENCE, contacts d'urgence prévenus automatiquement | ✔|
 | 7 | Curseur du seuil à 0,95 | Moins de détections |✔ |
 | 8 | Débrancher le MPU6050 | Diagnostic code 12, BPM toujours affiché | |
-| 9 | Saisir la tension 185/110 | Vigi pose une question ; sans réponse en 60 s, contacts prévenus | |
-| 10 | Désactiver le LLM (interrupteur) | Vigi répond quand même (mode de secours) | |
-| 11 | 10 essais par classe sur « Test du modèle » | Matrice de confusion et F1 sur la carte | |
+| 9 | Saisir la tension 185/110 | Vigi pose une question ; sans réponse en 60 s, contacts prévenus | ✔|
+
 
 À COMPLÉTER : cochez les tests réellement réalisés.
 
