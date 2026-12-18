@@ -257,7 +257,7 @@ Pour chaque axe, le bloc calcule des **caractéristiques statistiques** et l'**�
 
 | Hyperparamètre | Valeur |
 |---|---|
-| Architecture | À COMPLÉTER (ex. entrée → Dense 20 neurones → Dense 10 neurones → sortie 3 classes, softmax) |
+| Architecture | (input layer 39 features → Dense 20 neurones → Dense 10 neurones → sortie 3 classes) |
 | Training cycles (époques) | 50 |
 | Learning rate | 0,001 |
 | Validation set size | 20 % |
