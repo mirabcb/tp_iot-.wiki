@@ -854,12 +854,11 @@ On y voit la **classe prédite**, la **confiance** et le **temps d'inférence en
 <p align="center">
 <img src="https://github.com/user-attachments/assets/78a98968-0a13-45aa-bc1b-f52ad4fa3b29" alt="958207454_1210114631876606_4629478270630392632_n" width="712" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 </p>
-
-
-
 ---
 
-## 10. Test sur la carte en conditions réelles
+
+
+### 10. Test sur la carte en conditions réelles
 
 La page **« Test du modèle »** du dashboard calcule la qualité **avec le vrai capteur et le vrai ESP32** :
 1. Choisir la classe réellement faite (`marche`, `normal` ou `chute`) et une durée de 6 s.
