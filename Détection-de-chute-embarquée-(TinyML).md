@@ -868,7 +868,7 @@ La page **« Test du modèle »** du dashboard calcule la qualité **avec le vra
 4. Le dashboard met à jour la **matrice de confusion**, la précision, le rappel et le **F1** de chaque classe.
 
 <p align="center">
-<!-- À COMPLÉTER : capture de la page Test du modèle -->
+
 <img src="https://github.com/user-attachments/assets/2f74411c-645b-4661-8bd3-23c2dc6d9ca4" alt="Capture d'écran de la page Test du modèle" width="760" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 </p>
 
@@ -972,8 +972,8 @@ Le prompt système impose : réponse en français, vouvoiement, 1 à 2 phrases, 
 - La liste est enregistrée sur le Raspberry Pi dans `contacts_vigisenior.json`. Elle **n'est pas dans le flow**, donc **aucun numéro sur GitHub**.
 - **Envoi des alertes** (nœud « Envoyer l'alerte ») :
   - `simulation` (par défaut) : affichage dans le journal, testé ;
-  - `ntfy` : notification sur les téléphones abonnés. À COMPLÉTER : résultat du test.
-- Les numéros d'urgence réels (15, 112, 18, 17, 114) sont **toujours simulés**.
+  - `ntfy` : notification sur les téléphones abonnés. 
+<img width="540" height="1170" alt="Capture d’écran 2026-12-18 125621" src="https://github.com/user-attachments/assets/551f22bb-ad0f-4695-b576-0284babdb6d2" />
 
 Exemple de message envoyé :
 > [VigiSenior] Chute détectée à 14:32. Confiance du modèle : 95 %. Pas de réponse 30 s après la chute. Dernière réponse de la personne : aucune.
