@@ -980,11 +980,11 @@ Cela fait **remonter l'état du modèle au nœud de diagnostic**, une des pistes
 
 | # | Action | Résultat attendu | ✔ |
 |---|---|---|---|
-| 1 | Marcher avec le boîtier | Classe `marche` sur le dashboard, minutes de marche qui augmentent | |
-| 2 | S'asseoir, se lever | Classe `normal` | |
+| 1 | Marcher avec le boîtier | Classe `marche` sur le dashboard, minutes de marche qui augmentent | ✔|
+| 2 | S'asseoir, se lever | Classe `normal` |✔ |
 | 3 | Chute sur un coussin | LED ON, popup, son, Vigi parle ; diagnostic : code 11 | |
 | 4 | Appui sur le bouton physique avant 30 s | « Fausse alerte », LED OFF, son arrêté | |
-| 5 | Chute, puis répondre « J'ai mal » puis demander de prévenir un contact | Vigi propose, puis le contact est prévenu ( ntfy) | |
+| 5 | Chute, puis répondre « J'ai mal » puis demander de prévenir un contact | Vigi propose, puis le contact est prévenu ( ntfy) | ✔|
 | 6 | Chute sans répondre | Après 30 s : URGENCE, contacts d'urgence prévenus automatiquement | |
 | 7 | Curseur du seuil à 0,95 | Moins de détections | |
 | 8 | Débrancher le MPU6050 | Diagnostic code 12, BPM toujours affiché | |
