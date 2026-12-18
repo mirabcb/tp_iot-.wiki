@@ -867,7 +867,7 @@ La page **« Test du modèle »** du dashboard calcule la qualité **avec le vra
 4. Le dashboard met à jour la **matrice de confusion**, la précision, le rappel et le **F1** de chaque classe.
 
 <p align="center">
-<!-- À COMPLÉTER : capture de la page Test du modèle -->
+
 <img src="https://github.com/user-attachments/assets/2f74411c-645b-4661-8bd3-23c2dc6d9ca4" alt="Capture d'écran de la page Test du modèle" width="760" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 </p>
 
@@ -903,7 +903,7 @@ La page **« Test du modèle »** du dashboard calcule la qualité **avec le vra
 | **6. Son de chute** | `projet/principal/chute`, état de l'alerte | Sirène sur le PC, au même instant que l'alerte visuelle | Bouton de sirène dans le groupe « Alerte chute » |
 
 <p align="center">
-<!-- À COMPLÉTER : capture de la page Détection de chute du dashboard -->
+
 <img src="https://github.com/user-attachments/assets/83bb56d8-a52d-4618-9459-4c374d2011ce" alt="Dashboard de détection de chute" width="760" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 </p>
 
@@ -933,7 +933,7 @@ Chute confirmée (vote 2/3 au-dessus du seuil)
 ## 12. Assistant conversationnel « Vigi »
 
 <p align="center">
-<!-- À COMPLÉTER : capture de la page Assistant pendant une conversation -->
+
 <img src="https://github.com/user-attachments/assets/7ac81002-a9f1-4667-9bfd-fc42ef1f9d66" alt="Capture d'écran de la page Assistant" width="760" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 </p>
 
