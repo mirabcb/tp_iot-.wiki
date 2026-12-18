@@ -849,14 +849,15 @@ void loop() {
 [TINYML] classe=chute confiance=1.00 p_chute=1.00 vote=1/3 temps=7 ms
 [TINYML] classe=chute confiance=0.99 p_chute=0.99 vote=2/3 temps=7 ms
 SPO2=-1% BPM=-1 Temp=24.1C
+```
+
 On y voit la **classe prédite**, la **confiance** et le **temps d'inférence en ms**, comme le demande la consigne.
 
 <p align="center">
-<img src="https://github.com/user-attachments/assets/78a98968-0a13-45aa-bc1b-f52ad4fa3b29" alt="958207454_1210114631876606_4629478270630392632_n" width="712" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
+<img src="https://github.com/user-attachments/assets/78a98968-0a13-45aa-bc1b-f52ad4fa3b29" alt="Sortie du Serial Monitor" width="712" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 </p>
+
 ---
-
-
 
 ### 10. Test sur la carte en conditions réelles
 
@@ -867,11 +868,9 @@ La page **« Test du modèle »** du dashboard calcule la qualité **avec le vra
 4. Le dashboard met à jour la **matrice de confusion**, la précision, le rappel et le **F1** de chaque classe.
 
 <p align="center">
-
+<!-- À COMPLÉTER : capture de la page Test du modèle -->
 <img src="https://github.com/user-attachments/assets/2f74411c-645b-4661-8bd3-23c2dc6d9ca4" alt="Capture d'écran de la page Test du modèle" width="760" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 </p>
-
-
 
 ---
 
