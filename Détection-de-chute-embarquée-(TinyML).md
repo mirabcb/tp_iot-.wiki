@@ -61,24 +61,6 @@ Les chutes sont la première cause d'accident chez les personnes âgées. Après
 
 <img width="1242" height="932" alt="architechture drawio" src="https://github.com/user-attachments/assets/97670d79-1c48-42aa-bbd0-3b9998eb1999" />
 
-```mermaid
-flowchart LR
-  MPU["MPU6050<br/>accéléromètre 50 Hz"] -->|"I2C bus 1 (GPIO25/26)"| P
-  MAX["MAX30102<br/>BPM, SpO2"] -->|"I2C bus 1 (GPIO25/26)"| P
-  subgraph P["ESP32 nœud principal"]
-    direction TB
-    F["Fenêtre glissante 2 s"] --> S["Spectral Analysis"] --> NN["Réseau de neurones int8<br/>marche / normal / chute"] --> V["Vote 2 fenêtres sur 3"]
-  end
-  P -->|"I2C bus 0 : code d'erreur 0-13"| D["ESP32 diagnostic<br/>Serial Monitor"]
-  P -->|"MQTT projet/tinyml/result<br/>projet/principal/chute"| B[("Mosquitto<br/>Raspberry Pi")]
-  B --> NR["Node-RED<br/>onglets TinyML + Assistant"]
-  NR -->|"projet/tinyml/seuil"| B
-  NR -->|"esp32/output"| B
-  B -->|"esp32/output"| L["ESP32 pilotage<br/>LED + bouton"]
-  L -->|"esp32/button1"| B
-  NR <-->|"HTTPS"| LLM["LLM<br/>(Groq, API compatible OpenAI)"]
-  NR -->|"ntfy"| T["Téléphone des contacts"]
-```
 
 **Ce qui change par rapport à la partie Infrastructure :**
 - **Nœud principal** : un **MPU6050** sur le bus capteurs, et le **modèle TinyML** qui tourne sur la carte toutes les 500 ms.
