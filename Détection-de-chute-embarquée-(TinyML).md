@@ -878,7 +878,7 @@ La page **« Test du modèle »** du dashboard calcule la qualité **avec le vra
 ## 11. Intégration Node-RED : onglet TinyML
 
 <p align="center">
-<!-- À COMPLÉTER : capture du flow de l'onglet TinyML -->
+
 <img src="https://github.com/user-attachments/assets/208ed4ae-a57d-42e0-997d-8ad8d2f2858a" alt="Capture d'écran de l'onglet TinyML" width="760" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 </p>
 
