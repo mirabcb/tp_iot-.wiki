@@ -957,7 +957,7 @@ Le prompt système impose : réponse en français, vouvoiement, 1 à 2 phrases, 
 - **Envoi des alertes** (nœud « Envoyer l'alerte ») :
   - `simulation` (par défaut) : affichage dans le journal, testé ;
   - `ntfy` : notification sur les téléphones abonnés. 
-<img width="540" height="1170" alt="Capture d’écran 2026-12-18 125621" src="https://github.com/user-attachments/assets/551f22bb-ad0f-4695-b576-0284babdb6d2" />
+<img width="530"alt="Capture d’écran 2026-12-18 125621" src="https://github.com/user-attachments/assets/551f22bb-ad0f-4695-b576-0284babdb6d2" />
 
 Exemple de message envoyé :
 > [VigiSenior] Chute détectée à 14:32. Confiance du modèle : 95 %. Pas de réponse 30 s après la chute. Dernière réponse de la personne : aucune.
