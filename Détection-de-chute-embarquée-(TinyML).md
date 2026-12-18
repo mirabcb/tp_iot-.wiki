@@ -168,7 +168,7 @@ Conformément à la consigne, nous n'utilisons **que des données réelles** : u
 | **Contenu** | 38 sujets (23 jeunes de 19 à 30 ans, 15 personnes âgées de 60 à 75 ans) · 19 activités quotidiennes (D01 à D19) · 15 types de chutes (F01 à F15) |
 | **Capteur** | Boîtier porté **à la taille** : accéléromètre ADXL345 (±16 g) à **200 Hz**, plus un gyroscope et un second accéléromètre |
 
-**Pourquoi ce jeu correspond à notre capteur** (point demandé par la consigne) :
+**Pourquoi ce jeu correspond à notre capteur**  :
 
 | | SisFall | Notre système |
 |---|---|---|
@@ -205,7 +205,7 @@ Le script `tinyml/sisfall_3classes_edge_impulse.py` convertit SisFall en CSV lis
 <p align="center">
 <img src="https://github.com/user-attachments/assets/d41f9d4b-7694-4941-ab65-3b3cb7bc7faa" alt="4777797d-7c01-497f-9c2e-7a171522e2b1" width="376" style="max-width:100%;height:auto;object-fit:contain;display:block;margin:20px auto;" />
 </p>
-
+lien donées convertis :https://drive.google.com/drive/folders/1UTX1UE9x-eqnZ8KLTFE36ZG2oKdE53IO?usp=sharing
 ### 5.4 Import dans Edge Impulse
 1. *Data acquisition* → *Add data* → *Upload data*.
 2. *Select a folder* → dossier `training` → catégorie **Training** → *Infer label from filename* → *Upload*.
