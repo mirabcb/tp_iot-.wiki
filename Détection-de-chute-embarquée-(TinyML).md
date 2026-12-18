@@ -59,6 +59,8 @@ Les chutes sont la première cause d'accident chez les personnes âgées. Après
 
 ## 2. Architecture mise à jour
 
+<img width="1242" height="932" alt="architechture drawio" src="https://github.com/user-attachments/assets/97670d79-1c48-42aa-bbd0-3b9998eb1999" />
+
 ```mermaid
 flowchart LR
   MPU["MPU6050<br/>accéléromètre 50 Hz"] -->|"I2C bus 1 (GPIO25/26)"| P
