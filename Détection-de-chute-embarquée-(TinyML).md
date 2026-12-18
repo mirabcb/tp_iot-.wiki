@@ -192,6 +192,8 @@ Le script `tinyml/sisfall_3classes_edge_impulse.py` convertit SisFall en CSV lis
 | 6. Équilibrage | Autant de fenêtres `marche` et `normal` que de chutes, réparties entre les types d'activité | Évite qu'une classe domine l'apprentissage |
 | 7. Séparation **par sujet** | Sujets SA19–SA23 et SE12–SE15 → **test** ; les autres → entraînement | Le test est fait sur des **personnes jamais vues** |
 | 8. Export | Un CSV par fenêtre : `timestamp,accX,accY,accZ` ; nom = `classe.activité_sujet_essai.csv` | Edge Impulse lit l'étiquette dans le nom du fichier |
+
+
 lien donées convertis :https://drive.google.com/drive/folders/1UTX1UE9x-eqnZ8KLTFE36ZG2oKdE53IO?usp=sharing
 ### 5.3 Répartition obtenue (environ 80/20)
 
