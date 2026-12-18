@@ -4,7 +4,7 @@
 **Thématique choisie : maintien à domicile et autonomie**
 
 <p align="center">
-<img width="520" height="933" alt="Schemaaaaaaaaa P1" src="https://github.com/user-attachments/assets/023f6166-5f84-4ce8-818c-c3667dc3c956" />
+<img width="520" alt="Schemaaaaaaaaa P1" src="https://github.com/user-attachments/assets/023f6166-5f84-4ce8-818c-c3667dc3c956" />
 </p>
 
 
